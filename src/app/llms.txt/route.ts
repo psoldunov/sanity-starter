@@ -7,8 +7,8 @@ import {
 	getPublishedSettings,
 } from '@/sanity/lib/fetchers';
 
-/*
- * `/llms.txt`: the site in brief for language models, listing every listed
+/**
+ * @file `/llms.txt`: the site in brief for language models, listing every listed
  * page and post by its markdown URL. Static, like `sitemap.xml`.
  */
 export const dynamic = 'force-static';

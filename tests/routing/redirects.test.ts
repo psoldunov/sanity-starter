@@ -26,8 +26,6 @@ describe('pickRedirect', () => {
 	});
 
 	test('a prefix covers what is beneath it but not the route itself', () => {
-		// `/work` → `/clients` and `/work/*` → the case studies are different
-		// moves, so the prefix must leave the bare route to its own redirect.
 		const candidates = [prefix('/work')];
 
 		expect(pickRedirect(candidates, '/work/kast')).toEqual(prefix('/work'));
@@ -35,8 +33,6 @@ describe('pickRedirect', () => {
 	});
 
 	test('a prefix does not match a route that merely shares its spelling', () => {
-		// Same trap `matchesRoutePattern` guards: without the trailing slash,
-		// `/work` would swallow `/workshops`, an unrelated route.
 		expect(pickRedirect([prefix('/work')], '/workshops')).toBeUndefined();
 	});
 
@@ -96,11 +92,6 @@ describe('appendPreservedSlug', () => {
 
 describe('redirectStatusCode', () => {
 	test('anything that is not an explicit 307 is permanent', () => {
-		// SEO: a legacy route answering 307 tells search engines to keep indexing
-		// the URL that no longer exists, so its ranking never reaches the
-		// destination. The failure is silent — the browser follows either code
-		// identically — so the default has to be 308, including for a document
-		// written before the field existed (`undefined`).
 		expect(redirectStatusCode(undefined)).toBe(308);
 		expect(redirectStatusCode(null)).toBe(308);
 		expect(redirectStatusCode(308)).toBe(308);
@@ -114,12 +105,6 @@ describe('redirectStatusCode', () => {
 
 describe('canEverMatch', () => {
 	test('a prefix that could never fire is rejected', () => {
-		// ROUTING: a prefix is compared as `route + "/"`, so a prefix on `/` looks
-		// for a path beginning `//`, which `normalizeSlug` (`src/lib/slug.ts`)
-		// never produces. The rule would save cleanly and then silently do
-		// nothing, so `validateRedirectRoute` (`src/sanity/lib/validations.ts`)
-		// refuses it at authoring time rather than letting an editor ship a dead
-		// redirect. A prefix with no route is dead for the same reason.
 		expect(canEverMatch('/', 'prefix')).toBe(false);
 		expect(canEverMatch('', 'prefix')).toBe(false);
 		expect(canEverMatch(undefined, 'prefix')).toBe(false);
@@ -127,9 +112,6 @@ describe('canEverMatch', () => {
 	});
 
 	test('every rule that can still match is left alone', () => {
-		// `/` is the home route and a perfectly good *exact* redirect, which is why
-		// this rule cannot live in `validateRouteString` — that one is shared with
-		// page routes and knows nothing about `matchType`.
 		expect(canEverMatch('/', 'exact')).toBe(true);
 		expect(canEverMatch('/', undefined)).toBe(true);
 		expect(canEverMatch('/work', 'prefix')).toBe(true);
@@ -139,12 +121,6 @@ describe('canEverMatch', () => {
 
 describe('normalizeMatchType', () => {
 	test('an absent or unknown match type reads as exact', () => {
-		// ROUTING: `matchType` is required in the schema but a document written
-		// before the field existed — or straight to the API — has none, or has
-		// something else. `REDIRECT_QUERY` reads anything that is not `prefix` as
-		// exact, and `pickRedirect` and `validateRedirectRoute` both come through
-		// here, so the Studio's duplicate check agrees with the request instead of
-		// letting a second exact rule onto the same route.
 		expect(normalizeMatchType(undefined)).toBe('exact');
 		expect(normalizeMatchType(null)).toBe('exact');
 		expect(normalizeMatchType('')).toBe('exact');

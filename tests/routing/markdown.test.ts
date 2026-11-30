@@ -5,12 +5,6 @@ import {
 	markdownPathToHtmlPath,
 } from '@/lib/markdown/paths';
 
-// ROUTING: these two functions are the whole contract between a document and
-// its markdown. The `.md` route handler reads a document through
-// `markdownPathToHtmlPath`; the `<link rel="alternate">` on every page and
-// post, the llms.txt and sitemap.md entries and `generateStaticParams` all
-// build URLs with `htmlPathToMarkdownPath`. If the two drift apart, every
-// advertised `.md` URL 404s and nothing looks wrong in a browser.
 describe('markdown paths', () => {
 	test('maps a page or post to its markdown path and back', () => {
 		for (const [html, markdown] of [
@@ -33,8 +27,6 @@ describe('markdown paths', () => {
 	});
 });
 
-// `geo.llmsListing` decides what agents are pointed at, and a wrong answer
-// is silent: a page vanishes from /llms.txt, or one the editor hid shows up.
 describe('llms.txt listing', () => {
 	const summary = { title: 'T', metaTitle: null, metaDescription: null };
 

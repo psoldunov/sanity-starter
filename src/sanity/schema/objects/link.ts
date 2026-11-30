@@ -13,8 +13,10 @@ type PreviewVariant = {
 
 const sharedFields = [
 	defineField({
-		// Field key kept as `page` for content back-compat; it now holds an
-		// `internalDestination` (page, post or static route), not just a page.
+		/**
+		 * Holds an `internalDestination` (page, post or static route), not just a
+		 * page. See docs/adr/0003-keep-the-page-field-key.md.
+		 */
 		name: 'page',
 		title: 'Internal destination',
 		description: 'Link to a page, post or static route',
@@ -25,17 +27,21 @@ const sharedFields = [
 		name: 'sectionId',
 		type: 'string',
 		title: 'Section ID',
-		// Label and description are rendered by `SectionIdInput` via `FormField`
-		// so they hide together with the control. `SectionIdField` strips the
-		// default chrome to avoid rendering them twice.
+		/**
+		 * `SectionIdInput` renders the label and description via `FormField` so
+		 * they hide together with the control. `SectionIdField` strips the default
+		 * chrome to avoid rendering them twice.
+		 */
 		components: {
 			field: SectionIdField,
 			input: SectionIdInput,
 		},
-		// Only page references can have section anchors. Hidden for URL and file
-		// links only: with no page reference the input renders nothing (chrome
-		// included) but stays mounted, so clearing the destination still clears
-		// a stale anchor. Hiding it here would unmount the input first.
+		/**
+		 * Only page references can have section anchors. Hidden for URL and file
+		 * links only: with no page reference the input renders nothing (chrome
+		 * included) but stays mounted, so clearing the destination still clears a
+		 * stale anchor. Hiding it here would unmount the input first.
+		 */
 		hidden: ({ parent }) => !!parent?.href || !!parent?.file,
 	}),
 	defineField({
@@ -83,6 +89,14 @@ const sharedPreview = {
 		fileName: 'file.asset.originalFilename',
 		href: 'href',
 	},
+	/**
+	 * Picks a link preview's icon and subtitle: the first candidate with a value
+	 * wins.
+	 *
+	 * @param selection - The fields `select` reads, plus `label` where the type
+	 *   has one.
+	 * @returns The preview.
+	 */
 	prepare({
 		pageRoute,
 		referenceSlug,
@@ -100,9 +114,6 @@ const sharedPreview = {
 		fileName?: string;
 		label?: string;
 	}) {
-		// Ordered candidates rather than a nested ternary chain: the precedence
-		// is the point, and a flat list makes adding a link kind one entry
-		// instead of another level of nesting.
 		const candidates: Array<[unknown, PreviewVariant]> = [
 			[
 				pageRoute,

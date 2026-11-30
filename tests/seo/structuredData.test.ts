@@ -94,7 +94,6 @@ describe('buildPageJsonLd', () => {
 			},
 		]);
 
-		// No complete question: the editor's type alone, and no FAQ entities.
 		const plain = build([{ question: 'Unanswered?', answer: '' }]);
 		expect(plain?.['@type']).toBe('AboutPage');
 		expect(plain?.mainEntity).toBeUndefined();

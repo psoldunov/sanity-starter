@@ -94,6 +94,13 @@ export function isSafeInternalPath(path: string): boolean {
  * Every branch is gated on `isSafeInternalPath`, so an unsafe stored value
  * resolves to `undefined` rather than to an off-origin URL.
  *
+ * SECURITY: a Sanity slug is one path segment, so a slug holding a slash is
+ * refused. That check is what stops `basePath + slug` climbing out of its base
+ * path (`../../elsewhere`) or turning into another path (`/evil.com` →
+ * `/posts//evil.com`). `isSafeInternalPath` cannot see either, since both still
+ * start with the base path; it stays as a backstop against a malformed
+ * `basePath` in `LINKABLE_DOCUMENTS`.
+ *
  * @param destination - The projected destination object, if any.
  * @param sectionId - Optional section anchor appended to page routes only.
  * @returns The resolved URL, or undefined when it cannot be resolved.
@@ -122,12 +129,6 @@ export function resolveDestinationUrl(
 
 	const basePath = LINKABLE_BASE_PATHS[reference._type];
 
-	// A Sanity slug is one path segment. This slash check is what stops
-	// `basePath + slug` climbing out of its base path (`../../elsewhere`) or
-	// reaching a second origin (`/evil.com` → `/posts//evil.com`); the
-	// `isSafeInternalPath` call below cannot see either, since both still start
-	// with the base path. It stays as a backstop against a malformed `basePath`
-	// in `LINKABLE_DOCUMENTS`.
 	if (!basePath || !reference.slug || reference.slug.includes('/')) {
 		return undefined;
 	}

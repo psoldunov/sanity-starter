@@ -25,14 +25,21 @@ type SmartLinkComponentProps = Omit<
  * `<a>` with `pointer-events-none` still takes focus and still activates on
  * Enter, which fails WCAG 2.1.1.
  *
+ * `prefetch` is kept out of `anchorProps`: it means something to `next/link`
+ * and nothing to a plain `<a>`, where it would reach the DOM as a stray
+ * attribute. An external URL gets that plain `<a>`, because prefetching and
+ * client navigation only apply to internal routes.
+ *
+ * The `<Link>` href is cast because `typedRoutes` cannot check a path assembled
+ * from CMS content at request time. An internal destination is checked at
+ * runtime instead: `resolveDestinationUrl` only returns a path that passed
+ * `isSafeInternalPath`.
+ *
  * @param props.link - The queried link, with `page` dereferenced.
  * @param props.disabled - Renders inert, non-focusable text instead of a link.
  * @returns The link element, or `null` when there is nothing to link to.
  */
 export default function SmartLink(props: SmartLinkComponentProps) {
-	// `prefetch` is destructured out rather than left in `anchorProps`: it means
-	// something to `next/link` and nothing to a plain `<a>`, where it would be
-	// spread onto the DOM as a stray attribute.
 	const {
 		link,
 		children,
@@ -66,8 +73,6 @@ export default function SmartLink(props: SmartLinkComponentProps) {
 	const computedTarget = target ?? getTarget(href);
 	const isExternal = isExternalUrl(href);
 
-	// `next/link` prefetching and client navigation only apply to internal
-	// routes; an external href is better served by a plain anchor.
 	if (isExternal) {
 		return (
 			<a
@@ -89,12 +94,6 @@ export default function SmartLink(props: SmartLinkComponentProps) {
 
 	return (
 		<Link
-			// `typedRoutes` checks href against the routes that exist at build time,
-			// which it cannot do for a path assembled from CMS content at request
-			// time. The guarantee here is runtime instead: `resolveDestinationUrl`
-			// only ever returns a route it built from a real document, or a
-			// `staticPath` that passed `isSafeInternalPath`. The check still applies
-			// to every literal `<Link href>` elsewhere in the app.
 			href={href as ComponentProps<typeof Link>['href']}
 			target={computedTarget}
 			rel={resolveLinkRel({ target: computedTarget, rel, linkRel: link.rel })}

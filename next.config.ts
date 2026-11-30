@@ -1,21 +1,6 @@
 import type { NextConfig } from 'next';
 import { API_CATALOG_LINK } from './src/config/llm';
 
-/*
- * The markdown layer for AI agents (see `docs/llm.md`). A page's or post's
- * markdown is served by the route handler in
- * `src/app/api/markdown/[...path]/route.ts` at its own `.md` URL, and only
- * there: a page URL requested with `Accept: text/markdown` redirects to it.
- *
- * Redirecting rather than answering in place is what keeps this safe behind
- * any cache. Every URL has exactly one body, so a CDN that ignores `Vary` has
- * nothing to mix up. The redirect carries no caching headers (`next start`
- * sends none of the `headers()` below with a redirect), and no cache may
- * store a 307 without explicit freshness: it is not heuristically cacheable
- * (RFC 9111 §3, RFC 9110 §15.1), so a browser is never handed one. The
- * worst a cache can do is give an agent the HTML it would have got anyway.
- */
-
 /** Where the markdown route handler lives. */
 const MARKDOWN_ROUTE = '/api/markdown';
 
@@ -70,9 +55,6 @@ const ACCEPTS_MARKDOWN = [
 ];
 
 const nextConfig: NextConfig = {
-	// Stable in Next 16 (no longer `experimental.typedRoutes`). Type-checks every
-	// `<Link href>` against the routes that actually exist, which matters in a
-	// codebase whose link layer builds paths by hand from CMS data.
 	typedRoutes: true,
 
 	images: {
@@ -81,14 +63,32 @@ const nextConfig: NextConfig = {
 			{
 				protocol: 'https',
 				hostname: 'cdn.sanity.io',
-				// This project only: an open pattern would let anyone run any Sanity
-				// image through this site's optimiser, billed to this deployment.
+				/**
+				 * This project only: an open pattern would let anyone run any Sanity
+				 * image through this site's optimiser, billed to this deployment.
+				 */
 				pathname: `/images/${process.env.NEXT_PUBLIC_SANITY_PROJECT_ID}/**`,
 			},
 		],
 		qualities: [75, 85, 100],
 	},
 
+	/**
+	 * The response headers.
+	 *
+	 * The embedded Studio needs to frame itself and be framed by Presentation, so
+	 * `X-Frame-Options: DENY` is not an option. `frame-ancestors` limits framing
+	 * to this site and `*.sanity.studio` instead.
+	 *
+	 * `Link` points every response at the RFC 9727 API catalog, except a
+	 * document's markdown. That route handler sets `Link` itself, because only it
+	 * knows whether the document exists: a found document also names its HTML
+	 * page as canonical, a 404 does not. A header both set would be resolved
+	 * differently by `next start` (config wins) and by Vercel (the handler wins),
+	 * so exactly one of them owns it per URL.
+	 *
+	 * @returns The header rules.
+	 */
 	async headers() {
 		return [
 			{
@@ -96,21 +96,12 @@ const nextConfig: NextConfig = {
 				headers: [
 					{ key: 'X-Content-Type-Options', value: 'nosniff' },
 					{ key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-					// The embedded Studio needs to frame itself and be framed by
-					// Presentation, so `X-Frame-Options: DENY` is not an option here.
-					// This limits framing to the site's own origin instead.
 					{
 						key: 'Content-Security-Policy',
 						value: "frame-ancestors 'self' https://*.sanity.studio",
 					},
 				],
 			},
-			// Points every response at the RFC 9727 API catalog, except a
-			// document's markdown. That route handler sets `Link` itself, because
-			// only it knows whether the document exists: a found document also
-			// names its HTML page as canonical, a 404 does not. A header both set
-			// would be resolved differently by `next start` (config wins) and by
-			// Vercel (the handler wins), so exactly one of them owns it per URL.
 			{
 				source: NOT_MARKDOWN_PATH,
 				headers: [{ key: 'Link', value: API_CATALOG_LINK }],
@@ -118,11 +109,14 @@ const nextConfig: NextConfig = {
 		];
 	},
 
+	/**
+	 * Content negotiation, as a 307 to the document's `.md` URL. Never make it a
+	 * 308 or give it a `Cache-Control`. See
+	 * docs/adr/0001-negotiate-markdown-with-a-307-redirect.md.
+	 *
+	 * @returns The redirect rules.
+	 */
 	async redirects() {
-		// Content negotiation, as a redirect to the document's `.md` URL. 307,
-		// never 308: a permanent redirect is cacheable by default, and this one
-		// only holds for clients that ask for markdown. Do not add a
-		// `Cache-Control` to it.
 		return [
 			{
 				source: '/',
@@ -139,13 +133,19 @@ const nextConfig: NextConfig = {
 		];
 	},
 
+	/**
+	 * Sends each document's `.md` URL to the markdown route handler.
+	 *
+	 * `afterFiles`, so a file added at a `.md` path later still wins over the
+	 * document markdown, while the rewrite runs before the `[[...slug]]`
+	 * catch-all would claim the path. `MARKDOWN_PATH` skips `/api/`: without
+	 * that, the rewritten path would come back through here as
+	 * `/api/markdown/api/markdown/about.md`.
+	 *
+	 * @returns The rewrite rules.
+	 */
 	async rewrites() {
 		return {
-			// `afterFiles`, so a file added at a `.md` path later still wins over
-			// the document markdown, while the rewrite runs before the
-			// `[[...slug]]` catch-all would claim the path. `MARKDOWN_PATH` skips
-			// `/api/`: without that, the rewritten path would come back through
-			// here as `/api/markdown/api/markdown/about.md`.
 			afterFiles: [
 				{
 					source: MARKDOWN_PATH,

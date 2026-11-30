@@ -7,9 +7,8 @@ import { getSiteUrl } from '@/lib/url';
  * robots.txt.
  *
  * Only disallows the reserved application paths. It does not enumerate every
- * allowed route — an earlier version did, which published the site's full page
- * list to anyone who asked and grew without bound. Discovery is the sitemap's
- * job.
+ * allowed route: that would publish the site's full page list to anyone who
+ * asks and grow without bound. Discovery is the sitemap's job.
  *
  * Pages an editor flagged `noIndex` are deliberately NOT listed here. A
  * `Disallow` stops a crawler fetching the page, so it never reads the

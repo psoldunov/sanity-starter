@@ -3,6 +3,8 @@ import { DYNAMIC_SECTION_TYPES } from '@/sections/dynamic.generated';
 /**
  * Normalizes slug parameters from Next.js dynamic routes.
  *
+ * Next hands `[]` for the index route under some configurations.
+ *
  * @param slug - The slug parameter (undefined, string, or string array).
  * @returns Normalized slug path starting with '/'.
  */
@@ -34,6 +36,9 @@ export function splitSlug(slug: string): string[] {
 
 /**
  * Whether a page contains any section registered as needing `searchParams`.
+ *
+ * `DYNAMIC_SECTION_TYPES` ships empty, so no page awaits `searchParams` until a
+ * section's `config.ts` sets `dynamic: true`.
  *
  * @param page - The page whose sections are inspected.
  * @returns `true` if any section's `_type` is in `DYNAMIC_SECTION_TYPES`.

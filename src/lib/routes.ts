@@ -65,6 +65,15 @@ export function getProtectedRouteError(route: string | undefined): string {
  * `src/sanity/lib/validations.ts` delegates to it rather than reimplementing
  * the rules.
  *
+ * SECURITY: `//evil.com` and `/\evil.com` both start with a slash and are read
+ * by browsers as protocol-relative URLs to another origin. A page route feeds
+ * `redirect()`, so saving one of these is an open redirect.
+ *
+ * A stored `/work/` never matches: request paths come from `normalizeSlug`,
+ * which only ever ends in `/` for the home route, and a prefix redirect is
+ * compared as `route + "/"`, so this would look for `/work//`. Rejecting it is
+ * cheaper than a rule that saves cleanly and then does nothing.
+ *
  * @param route - The candidate route, e.g. `/about`.
  * @returns `true` when valid, otherwise the message to show the editor.
  */
@@ -75,17 +84,10 @@ export function validateRouteString(route: string | undefined): string | true {
 		return 'Slug must start with a /';
 	}
 
-	// `//evil.com` and `/\evil.com` both start with a slash and are read by
-	// browsers as protocol-relative URLs to another origin. A page route feeds
-	// `redirect()`, so saving one of these is an open redirect.
 	if (!isSafeInternalPath(route)) {
 		return 'Slug cannot start with // or /\\ — that points at another site, not a page on this one';
 	}
 
-	// A stored `/work/` never matches: request paths come from `normalizeSlug`,
-	// which only ever ends in `/` for the home route, and a prefix redirect is
-	// compared as `route + "/"`, so this would look for `/work//`. Rejecting it
-	// here is cheaper than a rule that saves cleanly and then does nothing.
 	if (route.length > 1 && route.endsWith('/')) {
 		return 'Slug cannot end with a / — write it as "/work", not "/work/"';
 	}

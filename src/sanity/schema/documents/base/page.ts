@@ -40,8 +40,10 @@ const page = defineType({
 			description: 'The URL of the page (e.g. /about)',
 			type: 'slug',
 			group: 'general',
-			// Required: a page without a route has no URL, and every link to it
-			// would render as `#`. The home page is `/`, not an empty route.
+			/**
+			 * Required: a page without a route has no URL, and every link to it would
+			 * render as `#`. The home page is `/`, not an empty route.
+			 */
 			validation: (rule) => rule.required().custom(validatePageRoute),
 		},
 		{
@@ -57,18 +59,10 @@ const page = defineType({
 			options: {
 				modal: {
 					type: 'dialog',
-					// width: 'auto',
 				},
 				insertMenu: {
 					filter: true,
-					views: [
-						// {
-						//   name: "grid",
-						//   previewImageUrl: (schemaTypeName) =>
-						//     `/static/${schemaTypeName}.png`,
-						// },
-						{ name: 'list' },
-					],
+					views: [{ name: 'list' }],
 				},
 			},
 		},

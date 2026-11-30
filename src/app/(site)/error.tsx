@@ -12,6 +12,10 @@ import Container from '@/components/layout/Container';
  * only `message` and `digest` to the client, so the stack never reaches the
  * page.
  *
+ * The error is logged in the browser, not on the server. Send `error.digest` to
+ * your reporting service from that effect if you have one; the server-side
+ * stack is already in the platform log under that digest.
+ *
  * @param props.error - The thrown error, with a `digest` in production.
  * @param props.retry - Re-fetches and re-renders the failed segment (Next 16.3+;
  * `reset` would only re-render, reusing the data that just failed).
@@ -25,9 +29,6 @@ export default function SiteError({
 	retry: () => void;
 }) {
 	useEffect(() => {
-		// Runs in the browser, not on the server — this is a Client Component.
-		// Send `error.digest` to your reporting service here if you have one; the
-		// server-side stack is already in the platform log under that digest.
 		console.error('Unhandled error rendering page:', error);
 	}, [error]);
 

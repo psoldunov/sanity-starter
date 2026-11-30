@@ -43,6 +43,15 @@ export function validatePageRoute(value: Slug | undefined): string | true {
  * serves published documents from cache and so would miss a draft redirect an
  * editor is about to publish, or answer from a stale edge copy.
  *
+ * The duplicate query excludes both id forms: editing a draft must not collide
+ * with its own published version. Its `matchType` test is `normalizeMatchType`
+ * spelled in GROQ, and the spelling matters: every value that is not the
+ * literal `prefix` (missing, empty, or anything written straight to the API) is
+ * an exact rule at request time, so it has to count as one here. `matchType ==
+ * "prefix"` evaluates to `false` rather than `null` for a missing field, which
+ * is what makes the boolean comparison total; it is also how `REDIRECT_QUERY`
+ * reads the field.
+ *
  * @param value - The slug being validated.
  * @param context - Sanity validation context, used for the current document.
  * @returns `true` when valid, otherwise the message to show the editor.
@@ -66,8 +75,6 @@ export async function validateRedirectRoute(
 		(context.document as { matchType?: string } | undefined)?.matchType,
 	);
 
-	// Checked before the Content Lake reads below: a rule nothing can ever match
-	// is dead whatever else is in the dataset, so there is nothing to query for.
 	if (!canEverMatch(value.current, matchType)) {
 		return 'A prefix redirect cannot use "/". Matching compares the route plus a slash, so this would look for a path starting "//" and never fire. Use an exact redirect for the home route, or one prefix per section such as "/work".';
 	}
@@ -76,8 +83,6 @@ export async function validateRedirectRoute(
 		.getClient({ apiVersion })
 		.withConfig({ perspective: 'drafts', useCdn: false });
 
-	// Projected to `_id`: the previous version fetched the entire page document,
-	// section tree included, to answer a yes/no question.
 	const [existingPageId, duplicateRedirectId] = await Promise.all([
 		matchType === 'exact'
 			? client.fetch<string | null>(
@@ -85,14 +90,6 @@ export async function validateRedirectRoute(
 					{ slug: value.current, currentId: documentId },
 				)
 			: null,
-		// Both id forms are excluded: editing a draft must not collide with its
-		// own published version. The `matchType` test is `normalizeMatchType`
-		// spelled in GROQ, and the spelling matters: every value that is not the
-		// literal `prefix` — missing, empty, or anything written straight to the
-		// API — is an exact rule at request time, so it has to count as one here.
-		// `matchType == "prefix"` evaluates to `false` rather than `null` for a
-		// missing field, which is what makes the boolean comparison total; it is
-		// also how `REDIRECT_QUERY` reads the field.
 		client.fetch<string | null>(
 			`*[_type == "redirect" && route.current == $slug && (matchType == "prefix") == $isPrefix && !(_id in $ownIds)][0]._id`,
 			{

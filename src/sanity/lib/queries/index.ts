@@ -3,7 +3,7 @@ import { INTERNAL_DESTINATION_PROJECTION } from '@/sanity/lib/fragments';
 import { SECTION_FRAGMENTS } from '@/sections/fragments.generated';
 
 /**
- * Every query below projects only the fields its call site actually reads.
+ * @file Every query below projects only the fields its call site actually reads.
  *
  * That is deliberate and it is the single biggest performance lever in this
  * starter: an unprojected `*[_type == "page"]` returns every field of every

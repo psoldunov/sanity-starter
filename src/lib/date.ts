@@ -6,6 +6,10 @@
  */
 const DATE_LOCALE = 'en-US';
 
+/**
+ * Pinned to UTC: in the runtime's own time zone, `2026-03-14T02:00:00Z` rolls
+ * back to the 13th west of UTC.
+ */
 const POST_DATE_FORMAT = new Intl.DateTimeFormat(DATE_LOCALE, {
 	year: 'numeric',
 	month: 'long',

@@ -1,8 +1,8 @@
 import { SECTION_SERIALIZERS } from '@/sections/serializers.generated';
 import type { PublishedSection, PublishedSectionData } from '@/types';
 
-/*
- * One markdown serializer per section `_type`, each in its section folder:
+/**
+ * @file One markdown serializer per section `_type`, each in its section folder:
  * `src/sections/<name>/markdown.ts`. `bun run sections:gen` collects them into
  * `SECTION_SERIALIZERS`.
  *
@@ -52,6 +52,10 @@ export type SectionSerializers = { [T in SectionType]: SectionSerializer<T> };
  * the Studio, against an older schema, can produce one — is skipped rather
  * than dumped as JSON.
  *
+ * The lookup is cast to a wider type because TypeScript cannot correlate
+ * `section._type` with the serializer it picks; the registry's
+ * `SectionSerializers` type keeps it honest.
+ *
  * @param section - The section, read without stega.
  * @param context - The site URL.
  * @returns The markdown, or an empty string.
@@ -60,8 +64,6 @@ export function sectionToMarkdown(
 	section: PublishedSectionData,
 	context: MarkdownContext,
 ): string {
-	// TypeScript cannot correlate `section._type` with the serializer it picks,
-	// so the lookup is widened; the registry's `SectionSerializers` type keeps it honest.
 	const serialize = SECTION_SERIALIZERS[section._type] as
 		| ((value: PublishedSectionData, context: MarkdownContext) => string)
 		| undefined;

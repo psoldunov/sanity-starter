@@ -1,7 +1,7 @@
 import type { LinkableDocument, StaticRoute } from '@/types';
 
 /**
- * Unified registry of internal link destinations used by the smart-link picker,
+ * @file Unified registry of internal link destinations used by the smart-link picker,
  * redirects and URL resolution.
  *
  * - `LINKABLE_DOCUMENTS`: Sanity document types (besides `page`, which is always

@@ -1,5 +1,5 @@
 /**
- * `bun run sections:gen` — writes every section registry from the folders in
+ * @file `bun run sections:gen` — writes every section registry from the folders in
  * `src/sections/`.
  *
  * A section is one folder, `src/sections/<name>/`, named exactly as its schema
@@ -14,9 +14,10 @@
  * - `dynamic.generated.ts`      `DYNAMIC_SECTION_TYPES`, for `hasDynamicParams`
  *
  * The output is gitignored and deterministic. Each registry imports only the
- * file kind it needs, so the import boundaries of the old hand-written registries
- * still hold: the fragments reach no Studio code, and `DYNAMIC_SECTION_TYPES` is
- * a literal that imports nothing at all.
+ * file kind it needs: the fragments reach no Studio code, and
+ * `DYNAMIC_SECTION_TYPES` is a literal that imports nothing at all. A deleted
+ * section leaves its renamed fragment behind, so any `*.generated.ts` file the
+ * run did not write is removed.
  */
 import {
 	existsSync,
@@ -105,16 +106,22 @@ function configProblems(name: string, config: unknown): string[] {
  * Orders sections for the Studio insert menu by `order`, unordered ones last.
  * Applied to a name-sorted list with a stable sort, so ties stay in name order.
  *
+ * `Number.MAX_VALUE` rather than `Infinity`: `Infinity - Infinity` is `NaN`,
+ * which breaks the sort.
+ *
  * @param a - First section.
  * @param b - Second section.
  * @returns A sort comparator result.
  */
 const byInsertOrder = (a: Section, b: Section): number =>
-	// MAX_VALUE rather than Infinity: Infinity - Infinity is NaN, which breaks the sort.
 	(a.order ?? Number.MAX_VALUE) - (b.order ?? Number.MAX_VALUE);
 
 /**
  * Renders the five registry modules.
+ *
+ * TypeGen resolves an import by its *local* name, so `{ fragment as hero }`
+ * fails and every section's `fragment` collides in one module. Each one is
+ * renamed in a module of its own first, which TypeGen can follow.
  *
  * @param sections - Every section, sorted by name.
  * @returns File name -> file contents.
@@ -140,9 +147,6 @@ function render(sections: Section[]): Record<string, string> {
 /** Section schema types, in Studio insert-menu order (\`config.ts\` \`order\`, then name). */
 export const sectionTypes = [${inMenuOrder.join(', ')}];
 `,
-		// TypeGen resolves an import by its *local* name, so `{ fragment as hero }`
-		// fails and every section's `fragment` collides in one module. Each one is
-		// renamed in a module of its own first, which TypeGen can follow.
 		...Object.fromEntries(
 			sections.map((s) => [
 				`${s.name}.fragment.generated.ts`,
@@ -219,7 +223,6 @@ const output = render(sections);
 for (const [file, contents] of Object.entries(output)) {
 	writeIfChanged(join(SECTIONS_DIR, file), contents);
 }
-// A deleted section leaves its renamed fragment behind; drop it.
 for (const file of readdirSync(SECTIONS_DIR)) {
 	if (file.endsWith('.generated.ts') && !(file in output)) {
 		rmSync(join(SECTIONS_DIR, file));

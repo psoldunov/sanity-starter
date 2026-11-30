@@ -86,8 +86,8 @@ function servedDimensions(
  * box before it loads.
  *
  * A filled image must not receive them — `fill` and `width`/`height` are
- * mutually exclusive. An explicit prop always beats the asset's own size, and
- * when only one side is given the other follows the served image's aspect
+ * mutually exclusive. An explicit prop always beats the asset's own size, so a
+ * 64px box never downloads a 2000px asset in full, and when only one side is given the other follows the served image's aspect
  * ratio, so the reserved box has the right shape and nothing shifts on load.
  *
  * @param options.width - Explicit width prop.

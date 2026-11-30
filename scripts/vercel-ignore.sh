@@ -3,13 +3,15 @@
 # Vercel `ignoreCommand` (see vercel.json and docs/deployment.md).
 # Exit 0 skips the build; exit 1 builds. Lives here because Vercel
 # caps `ignoreCommand` at 256 characters.
+#
+# Builds when there is no known-good commit to diff against (first deploy, or
+# after a failed one) and when a shallow clone misses the previous SHA. Every
+# path exits 0 or 1, the only codes Vercel accepts.
 
-# No known-good commit to diff against (first deploy, or after a failed one).
 if [ -z "$VERCEL_GIT_PREVIOUS_SHA" ]; then
 	exit 1
 fi
 
-# Shallow clones can miss the previous SHA; Vercel only accepts 0 and 1.
 if ! git cat-file -e "$VERCEL_GIT_PREVIOUS_SHA^{commit}" 2>/dev/null; then
 	exit 1
 fi

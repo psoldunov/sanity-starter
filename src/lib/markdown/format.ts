@@ -1,5 +1,5 @@
 /**
- * Markdown building blocks for the section and document serializers.
+ * @file Markdown building blocks for the section and document serializers.
  *
  * Plain string helpers with no imports, so anything that serializes a page can
  * use them without pulling in React, the Sanity client or a component. Text

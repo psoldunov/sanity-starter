@@ -1,5 +1,5 @@
 /**
- * Public Sanity environment configuration.
+ * @file Public Sanity environment configuration.
  *
  * Everything here is `NEXT_PUBLIC_*` and therefore inlined into the client
  * bundle by Next — it is public by design. Secrets never belong in this file;

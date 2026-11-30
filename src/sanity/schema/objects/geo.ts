@@ -52,7 +52,7 @@ export const geo = defineType({
 			type: 'string',
 			options: { list: [...PAGE_SCHEMA_TYPES], layout: 'dropdown' },
 			initialValue: 'WebPage',
-			// A post is always an article; the type is the page builder's choice.
+			/** A post is always an article; the type is the page builder's choice. */
 			hidden: ({ document }) => document?._type !== 'page',
 		}),
 	],

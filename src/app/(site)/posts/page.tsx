@@ -68,6 +68,12 @@ function parsePageParam(value: string | string[] | undefined): number | null {
  *
  * Paging happens in GROQ (`[$start...$end]`) rather than by fetching every post
  * and slicing in the app, so page 12 costs the same as page 1.
+ *
+ * Past the last page is a real 404, not a 200 rendering the empty state:
+ * otherwise `?page=<n>` is an unbounded crawlable space of soft 404s.
+ *
+ * @param props.searchParams - The request's search params.
+ * @returns The blog index.
  */
 export default async function PostsIndexPage({
 	searchParams,
@@ -90,8 +96,6 @@ export default async function PostsIndexPage({
 
 	const totalPages = Math.max(1, Math.ceil((total ?? 0) / PAGE_SIZE));
 
-	// Past the last page is a real 404, not a 200 rendering the empty state —
-	// otherwise `?page=<n>` is an unbounded crawlable space of soft-404s.
 	if (currentPage > totalPages) notFound();
 
 	return (
@@ -116,10 +120,6 @@ export default async function PostsIndexPage({
 							<PostCard
 								key={post._id}
 								post={post}
-								// One preload, not three. Which card is the LCP depends on
-								// the viewport, and Next documents `preload` as the wrong
-								// tool once several images are candidates — preloading all
-								// of them prioritises none. The rest stay lazy.
 								preload={currentPage === 1 && index === 0}
 							/>
 						))}

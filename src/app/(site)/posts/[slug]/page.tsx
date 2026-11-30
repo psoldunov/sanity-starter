@@ -35,6 +35,13 @@ export async function generateStaticParams() {
 	return data.flatMap(({ slug }) => (slug ? [{ slug }] : []));
 }
 
+/**
+ * Metadata for a post. A `noIndex` post has no markdown, so it gets no
+ * `text/markdown` alternate.
+ *
+ * @param props.params - The route params.
+ * @returns The metadata, or a "Not found" title when there is no post.
+ */
 export async function generateMetadata({
 	params,
 }: {
@@ -65,7 +72,6 @@ export async function generateMetadata({
 		robots: post.noIndex ? { index: false, follow: false } : undefined,
 		alternates: {
 			canonical: canonicalUrl,
-			// Points agents at the post's markdown. A `noIndex` post has none.
 			types: post.noIndex
 				? undefined
 				: { 'text/markdown': `${siteUrl}${htmlPathToMarkdownPath(path)}` },

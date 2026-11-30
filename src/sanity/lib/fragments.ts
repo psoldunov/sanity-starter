@@ -1,13 +1,13 @@
 /**
- * Shared GROQ projections, composed into the queries in `./queries`.
+ * @file Shared GROQ projections, composed into the queries in `./queries`.
  *
- * **This module must never import anything.** Section fragments used to live
- * beside their schema definitions, which meant `src/sanity/lib/queries` — and
- * so `robots.ts`, `sitemap.ts` and every page — transitively imported
- * `defineSection`, and through it the entire `sanity` Studio runtime. That
- * pulled the whole Studio into the public server and client bundles, and under
- * Next 16's `react-server` condition it failed the build outright (`sanity`
- * reaches `swr`, which has no default export there).
+ * **This module must never import anything.** If a fragment shared a module
+ * with its schema definition, `src/sanity/lib/queries`, and so every route
+ * that runs a query, would import `defineSection` and through it the entire
+ * `sanity` Studio runtime. That pulls the whole Studio into the public server
+ * and client bundles, and under Next 16's `react-server` condition it fails
+ * the build outright (`sanity` reaches `swr`, which has no default export
+ * there).
  *
  * Keeping projections here, as plain string-literal constants with no
  * imports, is what keeps the Studio out of the site. It is also what Sanity

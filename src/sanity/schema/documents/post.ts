@@ -75,8 +75,11 @@ const post = defineType({
 					name: 'contentImage',
 					title: 'Image',
 					hotspot: true,
-					// `RichText` renders this as a `<figcaption>`, and `SmartImage`
-					// falls back to it for alt text. Without the field both are dead.
+					/**
+					 * `RichText` renders the caption as a `<figcaption>`, and
+					 * `SmartImage` falls back to it for alt text. Without the field both
+					 * are dead.
+					 */
 					fields: [
 						defineField({
 							type: 'string',

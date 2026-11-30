@@ -3,8 +3,8 @@ import { llmResponse } from '@/lib/markdown/response';
 import { getSiteUrl } from '@/lib/url';
 import { getIndexablePages, getIndexablePosts } from '@/sanity/lib/fetchers';
 
-/*
- * `/sitemap.md`: `/llms.txt` without the descriptions. Search engines read
+/**
+ * @file `/sitemap.md`: `/llms.txt` without the descriptions. Search engines read
  * `sitemap.xml`; this one is for agents, and lists markdown URLs.
  *
  * `MARKDOWN_PATH` in `next.config.ts` leaves this path out, so it is neither

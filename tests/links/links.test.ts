@@ -29,7 +29,8 @@ describe('isSafeInternalPath', () => {
 	});
 
 	test('rejects protocol-relative paths', () => {
-		// These are the open-redirect vectors: both start with '/'.
+		// SECURITY: both start with '/', so a bare prefix check would let them
+		// through to `redirect()` in src/app/(site)/[[...slug]]/page.tsx.
 		expect(isSafeInternalPath('//evil.com')).toBe(false);
 		expect(isSafeInternalPath('//evil.com/path')).toBe(false);
 	});
@@ -39,9 +40,9 @@ describe('isSafeInternalPath', () => {
 	});
 
 	test('rejects paths carrying tab, LF or CR', () => {
-		// Security: browsers strip these characters from a Location URL, so
-		// '/\t/evil.com' is followed as '//evil.com'. Guards the redirect()
-		// call in the catch-all route's redirect handling.
+		// SECURITY: browsers strip these characters from a Location URL, so
+		// '/\t/evil.com' is followed as '//evil.com'. Guards the `redirect()` call
+		// in src/app/(site)/[[...slug]]/page.tsx.
 		expect(isSafeInternalPath('/\t/evil.com')).toBe(false);
 		expect(isSafeInternalPath('/\n/evil.com')).toBe(false);
 		expect(isSafeInternalPath('/\r/evil.com')).toBe(false);
@@ -96,10 +97,10 @@ describe('resolveDestinationUrl', () => {
 	});
 
 	test('refuses a page route that would leave the origin', () => {
-		// Open-redirect guard. A page route feeds `redirect()` in
-		// src/app/(site)/[[...slug]]/page.tsx, so an off-origin route stored on
-		// a page document — Studio validation is not enforced on API writes —
-		// must not resolve. Do not relax this without reading that call site.
+		// SECURITY: a page route feeds `redirect()` in
+		// src/app/(site)/[[...slug]]/page.tsx, so an off-origin route stored on a
+		// page document (Studio validation is not enforced on API writes) must not
+		// resolve. Do not relax this without reading that call site.
 		expect(
 			resolveDestinationUrl(
 				destination({ reference: { _type: 'page', route: '//evil.com' } }),
@@ -120,7 +121,8 @@ describe('resolveDestinationUrl', () => {
 	});
 
 	test('refuses an unsafe page route even with a section anchor', () => {
-		// The anchor must not be a way to smuggle a rejected route through.
+		// SECURITY: the anchor must not be a way to smuggle a rejected route
+		// through to the href in src/components/utility/SmartLink.tsx.
 		expect(
 			resolveDestinationUrl(
 				destination({ reference: { _type: 'page', route: '//evil.com' } }),
@@ -145,9 +147,10 @@ describe('resolveDestinationUrl', () => {
 	});
 
 	test('refuses a document slug that would climb out of its base path', () => {
-		// Open-redirect / route-confusion guard. A Sanity slug is one path
-		// segment; a stored slash lets `basePath + slug` resolve somewhere else
-		// entirely. Studio validation is advisory and not enforced on API writes.
+		// SECURITY: a Sanity slug is one path segment; a stored slash lets
+		// `basePath + slug` resolve somewhere else entirely, and the result feeds
+		// `redirect()` in src/app/(site)/[[...slug]]/page.tsx. Studio validation
+		// is advisory and not enforced on API writes.
 		expect(
 			resolveDestinationUrl(
 				destination({ reference: { _type: 'post', slug: '../../evil' } }),
@@ -161,7 +164,6 @@ describe('resolveDestinationUrl', () => {
 	});
 
 	test('ignores a section anchor on a non-page reference', () => {
-		// Only pages carry section anchors; a post has none to link to.
 		const result = resolveDestinationUrl(
 			destination({ reference: { _type: 'post', slug: 'hello-world' } }),
 			'team',
@@ -220,8 +222,8 @@ describe('resolveLinkHref', () => {
 	});
 
 	test('an unsafe internal destination resolves to nothing', () => {
-		// The guard has to survive the extraction: SmartLink renders null rather
-		// than an href when this returns undefined.
+		// SECURITY: src/components/utility/SmartLink.tsx renders null rather than
+		// an href when this returns undefined.
 		expect(
 			resolveLinkHref(
 				{ page: destination({ staticPath: '//evil.com' }) },
@@ -237,7 +239,9 @@ describe('resolveLinkHref', () => {
 
 describe('resolveLinkRel', () => {
 	test('a new-tab link gets noopener noreferrer', () => {
-		// Without it the opened page can reach back through window.opener.
+		// SECURITY: without it, a page opened by
+		// src/components/utility/SmartLink.tsx can reach back through
+		// window.opener.
 		expect(
 			resolveLinkRel({ target: '_blank', rel: undefined, linkRel: undefined }),
 		).toBe('noopener noreferrer');
@@ -260,8 +264,6 @@ describe('resolveLinkRel', () => {
 	});
 
 	test('a same-tab link keeps a rel the editor set', () => {
-		// The helper covers both branches SmartLink renders. Returning undefined
-		// here would silently drop a `nofollow` an editor chose deliberately.
 		expect(
 			resolveLinkRel({
 				target: undefined,
@@ -294,15 +296,10 @@ describe('documentPath', () => {
 	});
 
 	test('builds a document path from the registry base path', () => {
-		// The point of the helper: `/posts` is written once, in
-		// `src/config/linkables.ts`. Moving the blog is a one-line change there
-		// rather than a grep across the sitemap, canonicals and Presentation.
 		expect(documentPath('post', 'hello-world')).toBe('/posts/hello-world');
 	});
 
 	test('throws for a type that is not registered', () => {
-		// A programming error rather than content, so it fails loudly at build
-		// instead of emitting `/undefined/slug` into the sitemap.
 		expect(() => documentPath('widget', 'x')).toThrow(
 			'not registered in LINKABLE_DOCUMENTS',
 		);

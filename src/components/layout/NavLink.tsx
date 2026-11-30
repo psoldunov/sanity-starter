@@ -23,7 +23,6 @@ export default function NavLink(props: ComponentProps<typeof SmartLink>) {
 		: resolveLinkHref(props.link, undefined);
 	const normalise = (path: string) =>
 		path.length > 1 ? path.replace(/\/$/, '') : path;
-	// A link with a #fragment or ?query points inside a page, not at it.
 	const isCurrent =
 		!!pathname &&
 		!!href?.startsWith('/') &&
