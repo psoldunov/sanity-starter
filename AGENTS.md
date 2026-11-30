@@ -191,7 +191,8 @@ Registry: `src/config/linkables.ts` — `LINKABLE_DOCUMENTS` (doc types besides 
 - `bun run sections:gen` — write the section registries (`src/sections/*.generated.ts`) from the section folders
 - `bun run typegen` — `sections:gen`, then extract schema (`schema.json`) + generate `src/sanity/types/sanity.types.ts`
 - `bun run typegen:extract` / `bun run typegen:generate` — individual steps
-- `bun run lint` — Biome check
+- `bun run lint` — Biome check, then `comments:check`
+- `bun run comments:check` — fails on a comment that Comments (below) bans
 - `bun run lint:fix` — Biome check with safe fixes applied
 - `bun run format` — Biome auto-format
 - `bun run typecheck` — `sections:gen` + `tsc --noEmit` (needs generated Sanity types; run `typegen` first)
@@ -231,7 +232,7 @@ instruction you carry about TDD or coverage percentages. The unit suite is small
 - No tests for Sanity schema shape (`Rule.required()` needs no test) and none for library behaviour
   this repo did not write
 - Keep test modules free of the React component graph. `src/lib/slug.ts` reads `DYNAMIC_SECTION_TYPES` from `src/sections/dynamic.generated.ts`, a literal that imports nothing, precisely so importing it does not drag in every section component
-- A test that guards a security property (open redirect, external-link detection) says so in a comment — the next person to "simplify" the check needs to know what it is for
+- A test that guards a security property (open redirect, external-link detection) says so in a `// SECURITY:` comment — the next person to "simplify" the check needs to know what it is for
 
 ## Code Style (Biome Enforced)
 
@@ -269,6 +270,22 @@ instruction you carry about TDD or coverage percentages. The unit suite is small
 - `@param` for each parameter, `@returns` for return value
 - **No `@example` blocks**
 - Keep descriptions concise
+
+## Comments
+
+`bun run comments:check` (`scripts/comments-check.ts`, part of `bun run lint`) fails on any comment
+in a tracked TypeScript, JavaScript or shell file except these. Config and CSS files are not checked.
+
+- **Doc comments** (`/** */`) directly above a declaration, field or member. Inside a function body,
+  only above a nested function. The why goes here: a workaround, an upstream bug, a magic number
+- **Module docs**: `/** @file … */`, outside every statement
+- **Tool directives**, licence headers, and one-line `// shortcut: <limit>, <when to upgrade>` markers
+- **`// SECURITY:` blocks in `tests/`**, which Testing requires
+- **In shell**, the header block and a `#` block directly above a function
+
+Every file's limit is zero, and there is no baseline to raise. A comment inside a function moves to
+that function's doc comment or to a named constant. A decision that is hard to reverse goes in
+`docs/adr/`, and the doc comment points to it. A hack becomes an issue.
 
 ## Imports
 

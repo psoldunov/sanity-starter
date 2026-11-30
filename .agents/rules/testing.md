@@ -73,10 +73,12 @@ Write one **only** when all three hold:
 Miss any one and the answer is no. A carousel that stops swiping, an image at the wrong offset, a
 section with a typo — you can see all of them.
 
-One standing exception, already written: `tests/sanity/fragments.test.ts`. Every section folder's
+Two standing exceptions, already written. `tests/scripts/commentsCheck.test.ts` covers the comment
+check that `bun run lint` runs: a detector that misses a comment passes silently. The other is
+`tests/sanity/fragments.test.ts`. Every section folder's
 `fragment.ts` has to reach `PAGE_QUERY` through `bun run sections:gen`, and a stale registry or a
 dropped `${SECTION_FRAGMENTS}` still type-checks and still renders, just with unresolved
-references. Do not add a second exception without asking.
+references. Do not add a third exception without asking.
 
 ## Do Not Test The Sanity Schema
 
@@ -98,15 +100,15 @@ configuration* of them when it is non-obvious — the `extendTailwindMerge` them
 - Keep the React component graph out of test modules. `src/lib/slug.ts` reads
   `DYNAMIC_SECTION_TYPES` from `src/sections/dynamic.generated.ts`, a literal that imports nothing,
   precisely so importing it does not drag in every section component.
-- A test guarding a security property says so in a comment, naming the call site that makes it
-  load-bearing. The next person to "simplify" the check needs to know what it is for.
+- A test guarding a security property says so in a `// SECURITY:` comment, naming the call site
+  that makes it load-bearing. `bun run comments:check` allows no other comment in a test. The next person to "simplify" the check needs to know what it is for.
 - Prefer one test with several assertions over five near-duplicate tests of one branch each.
 
 ## What Replaces The Tests You Are Not Writing
 
 ```bash
 bun run typecheck  # the real safety net — strict TS plus generated Sanity types
-bun run lint       # biome check
+bun run lint       # biome check, then the comment check
 bun run build      # read the route table; a route that flipped to ƒ is a regression
 bun dev            # then look at it
 ```
