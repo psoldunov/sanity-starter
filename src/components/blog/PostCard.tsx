@@ -20,6 +20,9 @@ type PostCardProps = {
  * image is marked decorative, so a screen reader announces the post once rather
  * than twice.
  *
+ * The slug is encoded because it is API-writable, so it can hold a character
+ * that would otherwise break the URL.
+ *
  * @param props.post - Post as projected by `POSTS_PAGE_QUERY`.
  * @param props.preload - Preload the cover image from `<head>`.
  * @returns An article card linking to the post.
@@ -51,9 +54,6 @@ export default function PostCard({ post, preload }: PostCardProps) {
 				)}
 
 				<h2 className='text-lg font-semibold tracking-tight text-foreground'>
-					{/* Stretched link: the card is the hit area, the heading is the name. */}
-					{/* The slug is encoded — it is API-writable, so it can hold a
-					    character that would otherwise break the URL. */}
 					<Link
 						href={`/posts/${encodeURIComponent(post.slug)}`}
 						className='before:absolute before:inset-0'

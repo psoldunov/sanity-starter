@@ -33,6 +33,16 @@ export async function generateStaticParams() {
 	);
 }
 
+/**
+ * Metadata for a CMS page.
+ *
+ * A `noIndex` page needs the `robots` tag: robots.txt asks crawlers not to
+ * fetch a URL, it does not stop them indexing it. Such a page has no markdown
+ * either, so it gets no `text/markdown` alternate.
+ *
+ * @param props.params - The route params; `slug` is absent on the home page.
+ * @returns The metadata, or a "Not found" title when the page does not render.
+ */
 export async function generateMetadata({
 	params,
 }: {
@@ -41,7 +51,6 @@ export async function generateMetadata({
 	const { slug } = await params;
 	const currentPath = normalizeSlug(slug);
 
-	// Independent reads — issued together rather than one after the other.
 	const [page, settings] = await Promise.all([
 		getPageForMetadata(currentPath),
 		getSettingsForMetadata(),
@@ -61,12 +70,9 @@ export async function generateMetadata({
 			stripSiteTitleSuffix(page.metaTitle, siteName) ||
 			stripSiteTitleSuffix(page.title, siteName),
 		description: page.metaDescription || settings?.siteDescription || undefined,
-		// Without this, a page flagged `noIndex` in the Studio is still indexable —
-		// robots.txt asks crawlers not to fetch it, it does not stop indexing.
 		robots: page.noIndex ? { index: false, follow: false } : undefined,
 		alternates: {
 			canonical: canonicalUrl,
-			// Points agents at the page's markdown. A `noIndex` page has none.
 			types: page.noIndex
 				? undefined
 				: {
@@ -88,6 +94,9 @@ export async function generateMetadata({
  * already made — so it costs no second fetch, and no click-to-edit characters
  * reach the JSON-LD.
  *
+ * FAQ entries come only from sections a visitor can see: a hidden section is
+ * not rendered.
+ *
  * @param props.slug - Normalised route, e.g. `/about`.
  * @returns The page's JSON-LD, or `null` without a page or a site name.
  */
@@ -101,7 +110,6 @@ async function PageJsonLd({ slug }: { slug: string }) {
 
 	const siteUrl = getSiteUrl();
 	const ogImage = page.ogImage ?? settings.siteOgImage;
-	// Only the questions a visitor can see: a hidden section is not rendered.
 	const faqs = (page.sections ?? []).flatMap((section) =>
 		section._type === 'faqSection' && !section.hidden
 			? (section.items ?? [])
@@ -129,6 +137,24 @@ async function PageJsonLd({ slug }: { slug: string }) {
 	);
 }
 
+/**
+ * Renders a CMS page, or follows a redirect rule when no page owns the route.
+ *
+ * SECURITY: a redirect destination is editor-authored, so `typedRoutes` cannot
+ * check it at build time and the URL is cast. `resolveRedirect` is the
+ * guarantee: every branch ends in `isSafeInternalPath`, which rejects the
+ * `//host` and `/\host` forms that would turn this into an open redirect.
+ *
+ * A permanent move answers 308, so the old route's ranking passes to the
+ * destination. A 307 tells search engines to keep indexing the old URL.
+ *
+ * A hidden section renders as null outside draft mode, so it must not take the
+ * first-section slot (and its LCP preload) from the first visible one.
+ *
+ * @param props.params - The route params; `slug` is absent on the home page.
+ * @param props.searchParams - Awaited only when a section needs them.
+ * @returns The page.
+ */
 export default async function PageComponent({
 	params,
 	searchParams,
@@ -150,15 +176,8 @@ export default async function PageComponent({
 
 		const match = resolveRedirect(redirectData, normalizedSlug);
 		if (match) {
-			// Editor-authored destination, so `typedRoutes` cannot check it at build
-			// time. `resolveRedirect` is the guarantee: every branch ends in
-			// `isSafeInternalPath`, which rejects the `//host` and `/\host` forms
-			// that would turn this into an open redirect.
 			const url = match.url as Parameters<typeof redirect>[0];
 
-			// 308 for a permanent move, so the old route's ranking passes to the
-			// destination. A 307 tells search engines to keep indexing the old URL,
-			// which is the wrong answer for a route that has genuinely moved.
 			if (match.statusCode === 308) {
 				permanentRedirect(url);
 			}
@@ -177,8 +196,6 @@ export default async function PageComponent({
 		? await searchParams
 		: undefined;
 
-	// A hidden section renders as null outside draft mode, so it must not take
-	// the first-section slot (and its LCP preload) from the first visible one.
 	const firstVisibleIndex = page.sections.findIndex(
 		(section) => !section.hidden,
 	);

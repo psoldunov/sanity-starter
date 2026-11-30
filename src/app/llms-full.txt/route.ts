@@ -10,8 +10,8 @@ import {
 	getPublishedSettings,
 } from '@/sanity/lib/fetchers';
 
-/*
- * `/llms-full.txt`: every listed page's and post's markdown in one file —
+/**
+ * @file `/llms-full.txt`: every listed page's and post's markdown in one file —
  * pages in route order, then posts newest first — for an agent that wants the
  * whole site in one read. Optional documents are included; unlisted ones are
  * not.
@@ -20,6 +20,8 @@ export const dynamic = 'force-static';
 
 /**
  * Builds `/llms-full.txt`.
+ *
+ * Each full document is the same cached request its own `.md` route makes.
  *
  * @returns The file, as `text/plain`.
  */
@@ -30,8 +32,6 @@ export async function GET() {
 		getPublishedSettings(),
 	]);
 
-	// Independent reads, issued together. Each is the same cached request the
-	// document's own `.md` route makes.
 	const [fullPages, fullPosts] = await Promise.all([
 		Promise.all(
 			pages.flatMap(({ route, llmsListing }) =>

@@ -11,7 +11,7 @@ import {
 import type { PAGE_QUERY_RESULT } from '@/sanity/types/sanity.types';
 
 /**
- * Cached read helpers.
+ * @file Cached read helpers.
  *
  * Each of these is read at least twice per request — once by `generateMetadata`
  * and once by the component that renders the result. `React.cache()` memoises
@@ -27,6 +27,13 @@ import type { PAGE_QUERY_RESULT } from '@/sanity/types/sanity.types';
  * Next's Data Cache instead, which sees one identical request URL from both
  * sides once stega is off. In draft mode the two differ and it genuinely is two
  * fetches — the correct trade for not corrupting `<head>`.
+ *
+ * The published reads (`getPublished*`, `getIndexable*`) are for the LLM layer:
+ * a document's markdown and the index files built from it. Passing both
+ * `stega: false` and `perspective: 'published'` is what keeps `sanityFetch`
+ * from reading the draft-mode cookie, so the route handlers that call these
+ * stay static. Drafts never reach an agent: the markdown describes the site as
+ * it is published.
  */
 
 /** Site settings for rendering. Stega-encoded in draft mode. */
@@ -96,24 +103,16 @@ export const getPostForMetadata = cache(async (slug: string) => {
 	return data;
 });
 
-/*
- * Published reads, for the LLM layer: a document's markdown and the index files
- * built from it.
- *
- * Passing both `stega: false` and `perspective: 'published'` is what keeps
- * `sanityFetch` from reading the draft-mode cookie, so the route handlers that
- * call these stay static. Drafts never reach an agent: the markdown describes
- * the site as it is published.
- */
-
 /**
  * A published page and its section tree, for its markdown.
+ *
+ * The return type is annotated because TS 7 infers `unknown` here when Next's
+ * route validator asks for a route's types first, and the routes then see the
+ * page as `{}`.
  *
  * @param slug - Normalised route, e.g. `/about`.
  * @returns The page, or `null` when no page owns that route.
  */
-// Annotated: TS 7 infers `unknown` here when Next's route validator asks for
-// a route's types first, and the routes then see the page as `{}`.
 export const getPublishedPage = cache(
 	async (slug: string): Promise<PAGE_QUERY_RESULT> => {
 		const { data } = await sanityFetch({

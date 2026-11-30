@@ -15,14 +15,17 @@ describe('isExternalUrl', () => {
 	});
 
 	test('treats protocol-relative URLs as external', () => {
-		// The bug this guards: a naive startsWith('/') check calls this internal.
+		// SECURITY: a naive startsWith('/') check calls this internal, and
+		// src/components/utility/SmartLink.tsx then drops target='_blank' and
+		// rel='noopener'.
 		expect(isExternalUrl('//evil.com')).toBe(true);
 	});
 
 	test('sees through leading whitespace', () => {
-		// Security guard. Browsers strip leading whitespace from an href, so
-		// these navigate cross-origin. An untrimmed check calls them internal,
-		// and SmartLink then drops target='_blank' and rel='noopener'.
+		// SECURITY: browsers strip leading whitespace from an href, so these
+		// navigate cross-origin. An untrimmed check calls them internal, and
+		// src/components/utility/SmartLink.tsx then drops target='_blank' and
+		// rel='noopener'.
 		expect(isExternalUrl('  https://evil.com')).toBe(true);
 		expect(isExternalUrl('\t//evil.com')).toBe(true);
 		expect(isExternalUrl('\n http://evil.com')).toBe(true);
@@ -34,7 +37,6 @@ describe('isExternalUrl', () => {
 	});
 
 	test('does not mistake a path beginning with "http" for a URL', () => {
-		// The bug this guards: startsWith('http') matched this path.
 		expect(isExternalUrl('/http-headers-explained')).toBe(false);
 	});
 

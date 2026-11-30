@@ -51,6 +51,14 @@ function warnOnMissingAlt(
  * unit-testable without rendering, and so this component stays a thin mapping
  * onto `next/image`.
  *
+ * Crop and hotspot can only be applied by the URL builder; without either, the
+ * asset's own URL is already correct and cheaper. The crop only reaches the
+ * served file through `urlFor`'s `rect`, which Sanity applies to raster images
+ * alone, so a pass-through image ignores it.
+ *
+ * The cast to `SanityImageSource` is safe: `SmartImageObject` is its queried
+ * subset, and the asset guard supplies the field the URL helpers require.
+ *
  * @param props - Sanity image object plus `next/image` options.
  * @returns A `next/image` element, or `null` when there is no image or no
  *   asset yet.
@@ -67,23 +75,17 @@ export default function SmartImage({
 	preload,
 	...rest
 }: SmartImageProps) {
-	// Nullable on purpose: a required image is still empty in a draft — a
-	// section just added in Presentation — whatever the generated types say.
 	if (!image?.asset) {
 		return null;
 	}
 
 	const { asset } = image;
 	const isDereferenced = isDereferencedAsset(asset);
-	// SAFETY: SmartImageObject is the queried subset of SanityImageSource; the
-	// asset guard above supplies the field the URL helpers require.
 	const source = image as unknown as SanityImageSource;
 	const imageAsset = isDereferenced
 		? asset
 		: getImage(source, { projectId, dataset }).asset;
 
-	// Crop and hotspot can only be applied by the URL builder; without either,
-	// the asset's own URL is already correct and cheaper.
 	const hasCropOrHotspot = Boolean(image.crop || image.hotspot);
 	const resolvedUrl = hasCropOrHotspot ? urlFor(source).url() : imageAsset.url;
 
@@ -104,8 +106,6 @@ export default function SmartImage({
 
 	warnOnMissingAlt(resolvedAlt, decorative, resolvedUrl);
 
-	// Vector art and GIFs go to the browser as-is: Sanity cannot transform an
-	// SVG, and resizing an animated GIF can cost it its animation.
 	const unoptimized = isPassThroughUrl(resolvedUrl);
 
 	const dimensions = resolveImageDimensions({
@@ -113,8 +113,6 @@ export default function SmartImage({
 		height,
 		fill,
 		dimensions: imageAsset.metadata?.dimensions,
-		// The crop only reaches the served file through `urlFor`'s `rect`, which
-		// Sanity applies to raster images alone.
 		crop: unoptimized ? undefined : image.crop,
 	});
 

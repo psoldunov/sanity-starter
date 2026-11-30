@@ -19,8 +19,8 @@ import {
 	getPublishedSettings,
 } from '@/sanity/lib/fetchers';
 
-/*
- * A page or post as markdown, for AI agents.
+/**
+ * @file A page or post as markdown, for AI agents.
  *
  * Nobody requests this URL directly. A rewrite in `next.config.ts` sends it
  * every `/<path>.md` request, and a page URL requested with
@@ -32,8 +32,8 @@ import {
  * the handler reads no request data, and the fetchers it calls never touch the
  * draft-mode cookie.
  *
- * The `Link` header is set here, not in `next.config.ts` (that file says
- * why): every response points at the API catalog, and a document's markdown
+ * The `Link` header is set here, not in `next.config.ts` (its `headers()`
+ * says why): every response points at the API catalog, and a document's markdown
  * also names its HTML page as canonical, so search engines credit the page. A
  * 404 or a redirect names no canonical: there is no page to credit.
  */
@@ -47,10 +47,12 @@ const POST_PATH_PREFIX = `${documentPath('post')}/`;
  * time. Unlisted documents are included: they are left out of the index
  * files, not out of the markdown.
  *
+ * The directive is here because fallow's Next plugin knows
+ * `generateStaticParams` on pages but not on route handlers, where Next reads
+ * it just the same (route.md → "Static Generation").
+ *
  * @returns One `path` param per document, e.g. `{ path: ['about.md'] }`.
  */
-// fallow's Next plugin knows `generateStaticParams` on pages but not on route
-// handlers, where Next reads it just the same (route.md → "Static Generation").
 // fallow-ignore-next-line unused-export
 export async function generateStaticParams() {
 	const [pages, posts] = await Promise.all([
@@ -73,6 +75,10 @@ export async function generateStaticParams() {
  * would answer with, pointed at the destination's `.md` URL. Without it an
  * agent holding the old URL would get a 404 where a browser gets the page.
  *
+ * A section anchor or query string has no meaning in the markdown, so both are
+ * dropped. A static route (`/posts`) has no markdown and its `.md` URL is a
+ * 404, so the agent is sent to the HTML page instead.
+ *
  * @param htmlPath - The requested page path.
  * @returns The redirect response, or `undefined` when no rule applies.
  */
@@ -85,11 +91,8 @@ async function markdownRedirect(
 	);
 	if (!match) return undefined;
 
-	// A section anchor or query string has no meaning in the markdown.
 	const [target = ''] = match.url.split(/[?#]/);
 
-	// A static route (`/posts`) has no markdown, so its `.md` URL is a 404:
-	// send the agent to the HTML page instead.
 	const isStaticRoute = STATIC_ROUTES.some(({ path }) => path === target);
 
 	return new Response(null, {

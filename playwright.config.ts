@@ -7,6 +7,9 @@ import { defineConfig, devices } from '@playwright/test';
  *
  * No `webServer` on purpose: the specs run against a server that is already up
  * (`bun dev`, a preview deployment), named by `E2E_BASE_URL`.
+ *
+ * `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` names the browser to run where
+ * Playwright's bundled one cannot, as on NixOS.
  */
 export default defineConfig({
 	testDir: './tests/e2e',
@@ -22,7 +25,6 @@ export default defineConfig({
 			name: 'chromium',
 			use: {
 				...devices['Desktop Chrome'],
-				// NixOS cannot run Playwright's bundled browser.
 				...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH && {
 					launchOptions: {
 						executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,

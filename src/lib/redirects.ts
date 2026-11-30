@@ -40,7 +40,7 @@ export function normalizeMatchType(
  * cleanly and then does nothing, the same silent failure the trailing-slash
  * rule in `validateRouteString` (`src/lib/routes.ts`) exists to catch, so
  * `validateRedirectRoute` (`src/sanity/lib/validations.ts`) refuses it at
- * authoring time.
+ * authoring time. A prefix with no route is dead for the same reason.
  *
  * Deliberately not widened to let a `/` prefix mean "every path": that would
  * turn every 404 on the site into a redirect from one CMS document, and a mass
@@ -79,6 +79,9 @@ const TEMPORARY = 307;
  * rule resolves to the specific one. A prefix covers only what is *beneath* it:
  * `/work` never matches the bare `/work`, which takes its own redirect — the
  * legacy index and its children rarely move to the same place.
+ *
+ * A prefix is compared with a trailing slash: without it, `/work` would swallow
+ * `/workshops`, an unrelated route.
  *
  * @param candidates - The rules `REDIRECT_QUERY` returned for this path.
  * @param path - The normalized request path, e.g. `/work/kast`.

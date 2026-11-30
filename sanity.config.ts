@@ -26,12 +26,8 @@ const singletonActions = new Set<string>([
 ]);
 
 /**
- * Actions stripped from a read-only type.
- *
- * These are removed, not retained — the previous implementation filtered the
- * action list *down to* this set, which left a "read-only" type with delete as
- * its only available action. `readOnlyTypes` was empty, so the bug was latent,
- * but it would have fired the moment anyone used the feature.
+ * Actions stripped from a read-only type. These are removed, not retained:
+ * keeping only this set would leave delete available on a "read-only" type.
  */
 const readOnlyBlockedActions = new Set<string>([
 	'delete',
@@ -73,6 +69,15 @@ export default defineConfig({
 	ignoreBrowserTokenWarning: true,
 	plugins: [
 		structureTool({
+			/**
+			 * The Studio's desk. Posts are not orderable: every site listing sorts
+			 * them by `publishedAt`, so a drag order would be ignored. Their list
+			 * uses the same order.
+			 *
+			 * @param S - The structure builder.
+			 * @param context - The structure context.
+			 * @returns The root list.
+			 */
 			structure: (S, context) => {
 				return S.list()
 					.title('Sanity Dashboard')
@@ -99,8 +104,6 @@ export default defineConfig({
 							context,
 						}),
 						S.divider(),
-						// Not orderable: every site listing sorts posts by `publishedAt`,
-						// so a drag order here would be ignored. The list matches it.
 						S.documentTypeListItem('post')
 							.title('Posts')
 							.icon(NewspaperIcon)

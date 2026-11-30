@@ -14,8 +14,6 @@ describe('matchesRoutePattern', () => {
 	});
 
 	test('a wildcard pattern does not match a route that merely shares a prefix', () => {
-		// The bug this guards: a plain startsWith would reserve this too, and an
-		// editor is entitled to publish it.
 		expect(matchesRoutePattern('/posts-about-us', '/posts/*')).toBe(false);
 	});
 
@@ -36,12 +34,10 @@ describe('isProtectedRoute', () => {
 	});
 
 	test('reserves linkable document base paths', () => {
-		// Derived from LINKABLE_DOCUMENTS, so a page cannot shadow /posts/hello.
 		expect(isProtectedRoute('/posts/hello')).toBe(true);
 	});
 
 	test('reserves static routes', () => {
-		// Derived from STATIC_ROUTES, so a page cannot shadow the blog index.
 		expect(isProtectedRoute('/posts')).toBe(true);
 	});
 
@@ -81,18 +77,14 @@ describe('validateRouteString', () => {
 	});
 
 	test('rejects an off-origin route', () => {
-		// Open-redirect guard at the point of authoring: a page route feeds
-		// `redirect()`, so this must never reach the dataset.
+		// SECURITY: open-redirect guard at the point of authoring. A page route
+		// feeds `redirect()` in src/app/(site)/[[...slug]]/page.tsx, so this must
+		// never reach the dataset.
 		expect(validateRouteString('//evil.com')).toContain('another site');
 		expect(validateRouteString('/\\evil.com')).toContain('another site');
 	});
 
 	test('rejects a trailing slash, but keeps the home route', () => {
-		// ROUTING: a trailing slash never matches anything. `normalizeSlug` builds
-		// request paths from the URL segments, so no path ever ends in `/` but the
-		// home route, and `REDIRECT_QUERY` compares a prefix as `route + "/"` —
-		// a stored `/work/` would look for `/work//`. The rule saves and does
-		// nothing, silently.
 		expect(validateRouteString('/work/')).toContain('cannot end with a /');
 		expect(validateRouteString('/company/team/')).toContain(
 			'cannot end with a /',

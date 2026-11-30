@@ -18,10 +18,11 @@ const redirect = defineType({
 				'The source route to redirect from. Write it bare, without a trailing /* — Match below decides whether it covers this route alone or everything beneath it, and the list shows it as /route/* once it does.',
 			type: 'slug',
 			options: {
-				// The built-in check is per document type, which would reject an
-				// `exact` and a `prefix` rule sharing a route — the legacy index and
-				// everything beneath it, which is exactly how `/work` is expressed.
-				// `validateRedirectRoute` runs the matchType-aware check instead.
+				/**
+				 * The built-in check is per document type, which would reject an
+				 * `exact` and a `prefix` rule sharing a route. `validateRedirectRoute`
+				 * runs the matchType-aware check instead.
+				 */
 				isUnique: () => true,
 			},
 			validation: (rule) => rule.custom(validateRedirectRoute),

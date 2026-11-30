@@ -33,6 +33,9 @@ type IndexablePost = DocumentSummary & { slug: Text; llmsListing: Listing };
  * Whether a document appears in the index files at all. An unlisted document
  * keeps its markdown; it is only left out of the lists.
  *
+ * A wrong answer is silent: a page vanishes from `/llms.txt`, or one the editor
+ * hid shows up.
+ *
  * @param listing - The document's `geo.llmsListing`.
  * @returns `false` only for `unlisted`.
  */

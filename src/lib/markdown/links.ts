@@ -7,6 +7,10 @@ import type { ResolvedDestination } from '@/types';
  *
  * For a CMS `link` field, use `linkUrl`, which resolves it first.
  *
+ * `//host` is another site, protocol-relative, so only a single leading slash
+ * counts as a path here. It passes through, as an external, `mailto:` or `tel:`
+ * URL does.
+ *
  * @param href - The URL as stored or resolved.
  * @param siteUrl - The site origin, without a trailing slash.
  * @returns The absolute URL, or `undefined` for an empty value or an in-page
@@ -15,10 +19,8 @@ import type { ResolvedDestination } from '@/types';
 export function absoluteUrl(href: string, siteUrl: string): string | undefined {
 	const trimmed = href.trim();
 
-	// A path on this site; `//host` is another site, protocol-relative.
 	if (/^\/(?!\/)/.test(trimmed)) return `${siteUrl}${trimmed}`;
 
-	// An external, `mailto:` or `tel:` URL passes through.
 	return /^[^#]/.test(trimmed) ? trimmed : undefined;
 }
 

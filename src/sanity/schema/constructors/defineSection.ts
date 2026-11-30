@@ -15,7 +15,8 @@ const PADDING_OPTIONS = Object.entries(PADDING_CONFIG).map(
 
 /**
  * Defines a Sanity section schema with common fields.
- * Automatically adds `sectionId` and `hidden` fields to all sections.
+ * Automatically adds `id` and `hidden` fields to all sections, and `padding`
+ * unless `disablePadding` is set.
  *
  * @param options - Configuration options for the section
  * @param options.name - The unique name/identifier for the section type

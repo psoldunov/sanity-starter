@@ -17,6 +17,7 @@ else lives here.
 | [Performance](./performance.md) | The rules this starter follows: projected queries, cached fetchers, image hints, and the `cacheComponents` decision. |
 | [Deployment](./deployment.md) | Vercel, production environment variables, the postinstall schema deploy, other platforms. |
 | [Upgrading](./upgrading.md) | How to upgrade dependencies here, plus the breaking changes already hit and worked around. |
+| [Decisions](./adr/) | Architecture decision records: choices that are hard to reverse, and why. |
 | [Troubleshooting](./troubleshooting.md) | Common failures and their fixes. |
 
 Contributor-facing conventions (code style, naming, JSDoc rules, the

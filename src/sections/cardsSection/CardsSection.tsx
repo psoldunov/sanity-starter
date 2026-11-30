@@ -3,6 +3,15 @@ import Section from '@/components/utility/Section';
 import SmartImage from '@/components/utility/SmartImage';
 import type { SectionProps } from '@/types';
 
+/**
+ * A grid of cards.
+ *
+ * A card image sets both `width` and `height`: the CDN crops to a square, so
+ * the file matches the box `object-cover` fills, at 1x or 2x.
+ *
+ * @param props - The `cardsSection` fields plus the section base fields.
+ * @returns The cards section.
+ */
 export default function CardsSection(props: SectionProps<'cardsSection'>) {
 	const { heading, cards } = props;
 
@@ -23,8 +32,6 @@ export default function CardsSection(props: SectionProps<'cardsSection'>) {
 							{!!card.image && (
 								<SmartImage
 									image={card.image}
-									// Both sides set: the CDN crops to a square, so the file
-									// matches the box `object-cover` fills, at 1x or 2x.
 									width={64}
 									height={64}
 									sizes='64px'

@@ -61,11 +61,14 @@ const typeLabelSelect = [
 	),
 ].join(',\n');
 
-// `orderRank` is the drag order of pages, the one orderable linkable type. It
-// is read for pages only: posts written before post ordering was removed still
-// store a stale rank. For every other type the key is null and the next one
-// decides: `coalesce(publishedAt, _createdAt) desc`, newest first, the order
-// of the blog queries. `_id` keeps any remaining tie deterministic.
+/**
+ * Every linkable document, in picker order. `orderRank` is the drag order of
+ * pages, the one orderable linkable type. It is read for pages only: posts
+ * written before post ordering was removed still store a stale rank. For every
+ * other type the key is null and the next one decides: `coalesce(publishedAt,
+ * _createdAt) desc`, newest first, the order of the blog queries. `_id` keeps
+ * any remaining tie deterministic.
+ */
 const DESTINATION_QUERY = `*[_type in $types]|order(_type asc, select(_type == "page" => orderRank) asc, coalesce(publishedAt, _createdAt) desc, _id asc){
 	"value": _id,
 	"kind": "document",
@@ -128,6 +131,14 @@ function renderDestinationOption(option: DestinationOption) {
  * configured linkable document type and static Next routes. Writes either a
  * document `reference` or a `staticPath` depending on the selection.
  *
+ * `listenQuery` re-emits the full result whenever a matching document changes,
+ * so reordering pages in Structure updates the picker live. The `drafts`
+ * perspective mirrors what the Structure desk shows.
+ *
+ * `publishedIds` is `undefined` until the first result arrives and `null` if
+ * the query failed. With the publish state unknown, the picker writes a strong
+ * reference.
+ *
  * @param props - Standard Sanity object input props for `internalDestination`.
  * @returns The destination picker input.
  */
@@ -142,13 +153,9 @@ export default function DestinationReferenceInput(
 		[],
 	);
 	const [loading, setLoading] = useState(true);
-	// `undefined` until the first result arrives; `null` if the query failed.
 	const [publishedIds, setPublishedIds] = useState<Set<string> | null>();
 
 	useEffect(() => {
-		// `listenQuery` re-emits the full result whenever a matching document
-		// changes, so reordering pages/projects in Structure updates the picker
-		// live. `drafts` perspective mirrors what the Structure desk shows.
 		const subscription = documentStore
 			.listenQuery(
 				DESTINATION_QUERY,
@@ -179,8 +186,6 @@ export default function DestinationReferenceInput(
 				},
 				error: (error: unknown) => {
 					console.error('Error watching published destinations:', error);
-					// Publish state unknown: fall back to the strong reference the
-					// picker has always written.
 					setPublishedIds(null);
 				},
 			});
@@ -218,6 +223,14 @@ export default function DestinationReferenceInput(
 		return undefined;
 	}, [options, currentRef, currentPath]);
 
+	/**
+	 * Writes the picked destination. Mirrors Studio's own reference input: a
+	 * target with no published version gets a weak reference that Sanity's
+	 * publish action turns strong (`_strengthenOnPublish`), so the draft never
+	 * holds a strong reference to a document that does not exist yet.
+	 *
+	 * @param nextValue - The picked option's key.
+	 */
 	const handleSelect = useCallback(
 		(nextValue: string) => {
 			const option = options.find((candidate) => candidate.value === nextValue);
@@ -234,10 +247,6 @@ export default function DestinationReferenceInput(
 				return;
 			}
 
-			// Mirror Studio's own reference input: a target with no published
-			// version gets a weak reference that Sanity's publish action turns
-			// strong (`_strengthenOnPublish`), so the draft never holds a strong
-			// reference to a document that does not exist yet.
 			const isPublished = publishedIds?.has(option.value) ?? true;
 			const reference = isPublished
 				? { _type: 'reference', _ref: option.value }

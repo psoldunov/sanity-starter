@@ -14,6 +14,11 @@ import { useEffect } from 'react';
  * could be the thing that just failed. Styling is inline for the same reason.
  * The visitor-facing copy stays generic, like the segment boundary's.
  *
+ * The error is logged in the browser, which is not a server log. In production
+ * React ships only `message` and `digest` to the client, so the log leaks no
+ * implementation detail. Send `error.digest` to your reporting service from
+ * that effect if you have one.
+ *
  * @param props.error - The thrown error, with a `digest` in production.
  * @param props.retry - Re-fetches and re-renders the failed tree (Next 16.3+;
  * `reset` would only re-render, reusing the data that just failed).
@@ -27,10 +32,6 @@ export default function GlobalError({
 	retry: () => void;
 }) {
 	useEffect(() => {
-		// Runs in the browser. In production React ships only `message` and
-		// `digest` to the client, so this leaks no implementation detail — but it
-		// is not a server log either. Send `error.digest` to your reporting
-		// service here if you have one.
 		console.error('Unhandled error rendering document:', error);
 	}, [error]);
 

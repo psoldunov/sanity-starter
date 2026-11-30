@@ -7,6 +7,9 @@ import type { DefineImageOptions } from './types';
  * Alt text is provided by the Sanity media plugin on the asset document,
  * not added as a field here.
  *
+ * Placeholders are LQIP, not blurhash. See
+ * docs/adr/0002-use-lqip-for-image-placeholders.md.
+ *
  * @param options - Configuration for the image field
  * @param options.title - Display title (default: 'Image')
  * @param options.name - Field name/identifier (default: 'image')
@@ -37,10 +40,6 @@ export default function defineImage(options: DefineImageOptions = {}) {
 		validation,
 		options: {
 			accept: 'image/webp, image/png, image/jpeg, image/avif',
-			// LQIP, not blurhash: Sanity stores it as a base64 data URI usable
-			// as-is for `next/image`'s `blurDataURL`, where a blurhash needs a
-			// decoder library at runtime. Metadata is written at upload time, so
-			// assets uploaded under a different setting keep what they had.
 			metadata: ['lqip'],
 			hotspot,
 		},

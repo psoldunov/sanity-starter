@@ -8,11 +8,14 @@ import { extendTailwindMerge } from 'tailwind-merge';
  * tailwind-merge only knows Tailwind's built-in scales. A token added to a
  * theme namespace it does not know about produces a class it cannot place in a
  * conflict group, so the override silently fails and BOTH classes survive:
- * `cn('rounded-lg', 'rounded-theme')` returned `'rounded-lg rounded-theme'`
- * before this, and which one won was down to CSS source order.
+ * without its entry, `cn('rounded-lg', 'rounded-theme')` returns both, and
+ * which one wins is down to CSS source order.
  *
  * Colours are the exception — an unrecognised `bg-*` / `text-*` value falls
  * back to the colour group on its own, so `--color-*` tokens need no entry.
+ * `override` instead of `extend` could take that fallback away. A `--text-*`
+ * size with no entry would break first: twMerge would have to guess between
+ * font-size and colour.
  *
  * **Every non-colour token added to `@theme` needs a line here, in the same
  * commit.** The tailwind-merge key matches the CSS namespace: `--radius-*` →

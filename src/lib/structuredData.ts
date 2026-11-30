@@ -1,8 +1,8 @@
 import type { PageSchemaType } from '@/config/llm';
 import { toAbsoluteUrl } from '@/lib/url';
 
-/*
- * schema.org structured data, rendered as JSON-LD by `JsonLd`
+/**
+ * @file schema.org structured data, rendered as JSON-LD by `JsonLd`
  * (`src/components/utility/JsonLd.tsx`), following Next's guide
  * (`node_modules/next/dist/docs/01-app/02-guides/json-ld.md`).
  *

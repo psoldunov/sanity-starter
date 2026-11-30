@@ -32,6 +32,31 @@ function extractSectionIds(sections: SectionIdCandidate[]): string[] {
 		.map((section) => section.id);
 }
 
+/**
+ * Picks the section of the linked page that a link points at. Section anchors
+ * only apply to pages, so the field is hidden for any other linkable type (e.g.
+ * `post`). `isPage` starts as `true` to avoid a flash for the common page case;
+ * a non-page reference instead shows the control briefly until its `_type`
+ * resolves.
+ *
+ * `listenQuery` with the `drafts` perspective mirrors the editor's live state,
+ * so section IDs added but not yet published still appear. The query resolves
+ * the draft id when one exists, else the published id.
+ *
+ * `valueRef` lets the callbacks read the latest value without depending on it;
+ * otherwise the live query listener would be torn down and rebuilt on every
+ * selection. It is written in an effect rather than during render: React 19 may
+ * render concurrently and discard the result, and a ref write from a discarded
+ * render would still be observable.
+ *
+ * Picking another page clears the anchor. A query result does not: it arrives
+ * whenever anyone edits the target page, so clearing would write into this
+ * document just for viewing it mid-edit. A missing anchor is flagged instead,
+ * and stays selectable so the select shows what is stored.
+ *
+ * @param props - Standard Sanity string input props for `sectionId`.
+ * @returns The anchor picker, or `null` when the link has no page to anchor to.
+ */
 export default function SectionIdInput(props: StringInputProps) {
 	const { id, value, onChange, path } = props;
 	const parentPath = path.slice(0, -1);
@@ -43,20 +68,9 @@ export default function SectionIdInput(props: StringInputProps) {
 	const documentStore = useDocumentStore();
 	const [sectionIds, setSectionIds] = useState<string[]>([]);
 	const [loading, setLoading] = useState(false);
-	// Whether the referenced document is a `page`. Section anchors only apply to
-	// pages, so for any other linkable type (e.g. `post`) the field is hidden.
-	// Optimistic default avoids a flash for the common page case; a non-page ref
-	// instead shows the control briefly until its `_type` resolves below.
 	const [isPage, setIsPage] = useState(true);
 	const previousPageRef = useRef<string | undefined>(undefined);
 
-	// Track the latest value in a ref so the subscription effect below can read
-	// it without listing `value` as a dependency — otherwise the live query
-	// listener would be torn down and rebuilt on every selection.
-	//
-	// Written in an effect rather than during render: React 19 may render
-	// concurrently and discard the result, and a render-phase ref write from a
-	// discarded render would still be observable here.
 	const valueRef = useRef(value);
 	useEffect(() => {
 		valueRef.current = value;
@@ -87,11 +101,6 @@ export default function SectionIdInput(props: StringInputProps) {
 		setIsPage(true);
 		setLoading(true);
 
-		// `listenQuery` with the `drafts` perspective mirrors the editor's live
-		// state, so section IDs added but not yet published still appear. The
-		// query resolves the draft id when one exists, else the published id.
-		// `_type` is selected so non-page destinations (e.g. posts) can hide the
-		// field — section anchors only resolve for pages.
 		const subscription = documentStore
 			.listenQuery(
 				`*[_id in [$pageId, "drafts." + $pageId]]
@@ -115,9 +124,6 @@ export default function SectionIdInput(props: StringInputProps) {
 							: [];
 					setSectionIds(ids);
 					setLoading(false);
-					// No clear here: this fires whenever anyone edits the target page,
-					// so clearing would write into this document just for viewing it
-					// mid-edit. A missing anchor is flagged in the render instead.
 				},
 				error: (error: unknown) => {
 					console.error('Error fetching section IDs:', error);
@@ -137,7 +143,6 @@ export default function SectionIdInput(props: StringInputProps) {
 		() => [
 			{ value: '', title: 'No anchor' },
 			...sectionIds.map((id) => ({ value: id, title: id })),
-			// Keep a stale anchor selectable so the select shows what is stored.
 			...(isMissing && value ? [{ value, title: `${value} (missing)` }] : []),
 		],
 		[sectionIds, isMissing, value],

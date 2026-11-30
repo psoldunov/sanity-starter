@@ -1,7 +1,7 @@
 import 'server-only';
 
 /**
- * Server-only Sanity credentials.
+ * @file Server-only Sanity credentials.
  *
  * `import 'server-only'` makes any accidental import from a Client Component a
  * build error rather than a leaked token. Nothing in this file may ever be given

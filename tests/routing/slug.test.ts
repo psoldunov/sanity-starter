@@ -7,7 +7,6 @@ describe('normalizeSlug', () => {
 	});
 
 	test('maps an empty catch-all array to the site root', () => {
-		// Next hands `[]` for the index route under some configurations.
 		expect(normalizeSlug([])).toBe('/');
 	});
 
@@ -48,8 +47,6 @@ describe('hasDynamicParams', () => {
 	});
 
 	test('is false when no section type is registered as dynamic', () => {
-		// DYNAMIC_SECTION_TYPES ships empty, so nothing opts a page into
-		// awaiting searchParams until an adopter registers a type.
 		expect(hasDynamicParams({ sections: [{ _type: 'heroSection' }] })).toBe(
 			false,
 		);

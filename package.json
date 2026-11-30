@@ -12,7 +12,7 @@
 		"prebuild": "bun run typegen",
 		"build": "next build",
 		"start": "next start",
-		"lint": "biome check",
+		"lint": "biome check && bun run comments:check",
 		"lint:fix": "biome check --write",
 		"format": "biome format --write",
 		"typecheck": "bun run sections:gen && next typegen && tsc --noEmit",
@@ -24,6 +24,7 @@
 		"typegen:generate": "sanity typegen generate",
 		"typegen": "bun run sections:gen && bun run typegen:extract && bun run typegen:generate",
 		"sections:gen": "bun scripts/sections-gen.ts",
+		"comments:check": "bun scripts/comments-check.ts",
 		"postinstall": "./scripts/postinstall.sh",
 		"analyze": "bunx react-doctor@0.9.22 . && bunx fallow@3.41.0 audit"
 	},
@@ -57,6 +58,7 @@
 		"@types/node": "^26.6.6",
 		"@types/react": "^19.3.0",
 		"@types/react-dom": "^19.3.0",
+		"oxc-parser": "^0.157.0",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^7.0.2"
 	}

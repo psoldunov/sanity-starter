@@ -22,8 +22,6 @@ export default function NotFound() {
 				<p className='mt-4 text-muted'>
 					The link may be out of date, or the page may have been moved.
 				</p>
-				{/* `asChild` projects the button styling onto the link, so this stays
-				    an anchor and keeps its navigation semantics. */}
 				<Button asChild className='mt-8'>
 					<SmartLink link={{ href: '/' }}>Back to home</SmartLink>
 				</Button>

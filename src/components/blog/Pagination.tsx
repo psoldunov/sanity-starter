@@ -16,6 +16,10 @@ type PaginationProps = {
  * not a link with `aria-disabled` — a disabled anchor still takes focus and
  * still activates.
  *
+ * `href` is an object rather than a template string: `typedRoutes` can check a
+ * literal route but not one assembled from `basePath`, and the object needs no
+ * cast.
+ *
  * @param props.currentPage - 1-based index of the page being shown.
  * @param props.totalPages - Total number of pages.
  * @param props.basePath - Route the `?page=` query is appended to.
@@ -40,9 +44,6 @@ export default function Pagination({
 		>
 			{hasPrevious ? (
 				<Link
-					// An object href rather than a template string: `typedRoutes` can
-					// check a literal route but not one assembled from a `basePath`
-					// prop, and this keeps the page out of a cast.
 					href={{
 						pathname: basePath,
 						query: currentPage === 2 ? undefined : { page: currentPage - 1 },

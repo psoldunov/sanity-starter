@@ -1,5 +1,5 @@
 /**
- * Constants shared between schema definitions and Studio components.
+ * @file Constants shared between schema definitions and Studio components.
  *
  * Kept in its own module because `defineSection` imports `SectionPreview` and
  * `SectionPreview` needs this value — importing it from either of those would

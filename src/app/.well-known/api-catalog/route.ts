@@ -1,7 +1,7 @@
 import { getSiteUrl } from '@/lib/url';
 
-/*
- * `/.well-known/api-catalog` (RFC 9727): a machine-readable pointer to what
+/**
+ * @file `/.well-known/api-catalog` (RFC 9727): a machine-readable pointer to what
  * the site offers agents. It lists the LLM index files and both sitemaps; the
  * sitemaps list the documents. The shape is RFC 9727 Appendix A.2: one link
  * set anchored on the catalog's own URI, each entry an `item`.
