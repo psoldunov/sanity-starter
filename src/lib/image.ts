@@ -23,13 +23,14 @@ export function isDereferencedAsset(asset: unknown): asset is SanityImageAsset {
 /**
  * Chooses the alt text for a Sanity image.
  *
- * The explicit `alt` prop wins: the media library's `altText` describes the
- * asset globally, but the same asset can mean different things in different
- * places, so a per-usage description has to be able to override it.
- * `decorative` beats everything — an image whose meaning is already carried by
- * adjacent text is announced twice otherwise.
+ * The media library's `altText` wins: every alt text on the site is edited
+ * there, per asset, and no schema carries an alt field of its own. An `alt`
+ * prop, then the caption, only fill in for an asset that has none yet. Empty
+ * strings fall through, since the media library stores a cleared field as
+ * `''`. `decorative` beats everything — an image whose meaning is already
+ * carried by adjacent text is announced twice otherwise.
  *
- * @param options.alt - Explicit per-usage alt text.
+ * @param options.alt - Fallback from the component, such as a brand name.
  * @param options.altText - `altText` from the dereferenced media-library asset.
  * @param options.caption - Caption on the image object.
  * @param options.decorative - Marks the image as purely presentational.
@@ -47,7 +48,7 @@ export function resolveAltText({
 	decorative?: boolean;
 }): string {
 	if (decorative) return '';
-	return alt ?? altText ?? caption ?? '';
+	return altText || alt || caption || '';
 }
 
 type ImageCrop = {

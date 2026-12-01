@@ -12,11 +12,7 @@ import type { SmartImageObject } from '@/types';
  */
 const components: PortableTextComponents = {
 	types: {
-		contentImage: ({
-			value,
-		}: {
-			value: SmartImageObject & { alt?: string };
-		}) => {
+		contentImage: ({ value }: { value: SmartImageObject }) => {
 			if (!value?.asset) return null;
 
 			return (

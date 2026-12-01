@@ -222,7 +222,8 @@ Use these instead of hand-writing repeated field definitions
   inline fields. Spread it to add `name`, `title` or `description`.
 - **`defineImage({ name, title, group, description, validation, fields, hotspot })`** —
   an image field accepting WebP/PNG/JPEG/AVIF with LQIP placeholder metadata. Alt text
-  comes from the media library's `altText` on the asset, not from a field here.
+  comes from the media library's `altText` on the asset, and `defineImage` throws
+  when `fields` declares an `alt`, `altText` or `alternativeText` field.
 
 Option types live in
 [`src/sanity/schema/constructors/types.ts`](../src/sanity/schema/constructors/types.ts).

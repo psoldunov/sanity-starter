@@ -142,10 +142,13 @@ they had and simply render without a placeholder.
   reads the URL path, so a crop `rect` query does not hide the extension. SVGs
   also get no blur placeholder, which would otherwise show through their
   transparency.
-- **Alt text.** `SmartImage` resolves `alt` prop → media library `altText` →
-  `image.caption`, and logs in development when all three are empty. Pass
-  `decorative` for genuinely presentational images — that is the only case where
-  an empty `alt` is right.
+- **Alt text.** Editors write every alt text once per asset, as `altText` in
+  the media library. `SmartImage` uses the asset's `altText` first, then an
+  `alt` prop the component passes as a fallback (a brand name or post title),
+  then `image.caption`, and logs in development when all three are empty. Pass
+  `decorative` for genuinely presentational images; that is the only case where
+  an empty `alt` is right. [`.agents/rules/alt-text.md`](../.agents/rules/alt-text.md)
+  explains why no schema carries an alt field of its own.
 - **Formats, hosts and qualities** in [`next.config.ts`](../next.config.ts)
   (AVIF and WebP, this project's `cdn.sanity.io` images only, and the
   `images.qualities` list) apply to every optimised image: `SmartImage` and the
