@@ -67,10 +67,11 @@ lives at
 and needs `SANITY_API_READ_TOKEN` in whichever environment you preview from.
 
 The security headers in [`next.config.ts`](../next.config.ts) set
-`Content-Security-Policy: frame-ancestors 'self' https://*.sanity.studio` — the
-embedded Studio has to frame itself and be framed by Presentation, so
-`X-Frame-Options: DENY` is not an option. If you host the Studio somewhere else,
-widen that policy to include its origin.
+`Content-Security-Policy: frame-ancestors 'self' https://*.sanity.io https://*.sanity.studio`.
+The embedded Studio frames the site in Presentation, and the Sanity Dashboard
+at `www.sanity.io` frames the Studio, so `X-Frame-Options` cannot be used.
+Without `https://*.sanity.io` the Dashboard shows "Unable to load studio". If
+you host the Studio somewhere else, add its origin to that policy.
 
 ### 6. Custom domain
 

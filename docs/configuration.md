@@ -201,4 +201,4 @@ Not everything configurable lives in the environment:
   is an edit to that one block.
 - [`next.config.ts`](../next.config.ts) — `typedRoutes`, allowed image hosts and
   qualities, and the security headers (including the
-  `frame-ancestors` policy the embedded Studio and Presentation need).
+  `frame-ancestors` policy that Presentation and the Sanity Dashboard need).

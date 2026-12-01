@@ -21,6 +21,20 @@ const MARKDOWN_PATH = `/:path(${DOCUMENT_PATH})\\.md`;
 const NOT_MARKDOWN_PATH = `/:path((?!api/markdown/|${DOCUMENT_PATH}\\.md$).*)`;
 
 /**
+ * Which origins may frame the site, the Studio at `/admin` included.
+ *
+ * @remarks
+ * `'self'` lets the embedded Studio frame the site in Presentation.
+ * `https://*.sanity.io` lets the Sanity Dashboard (`www.sanity.io`) embed the
+ * Studio, which `'self'` alone blocks; Sanity recommends this wildcard
+ * (https://www.sanity.io/docs/dashboard/dashboard-configure).
+ * `https://*.sanity.studio` covers a Studio on Sanity's hosting.
+ * `X-Frame-Options` cannot express a list like this, so it is not set.
+ */
+const FRAME_ANCESTORS =
+	"frame-ancestors 'self' https://*.sanity.io https://*.sanity.studio";
+
+/**
  * A URL an agent may ask for as markdown: no file extension, and not one of
  * the app's own routes (`/api`, the Studio at `/admin`, `/_next`) or the blog
  * index at `/posts`, which is paginated and has no markdown of its own — the
@@ -74,11 +88,8 @@ const nextConfig: NextConfig = {
 	},
 
 	/**
-	 * The response headers.
-	 *
-	 * The embedded Studio needs to frame itself and be framed by Presentation, so
-	 * `X-Frame-Options: DENY` is not an option. `frame-ancestors` limits framing
-	 * to this site and `*.sanity.studio` instead.
+	 * The response headers: security headers on every URL, framing limited to
+	 * `FRAME_ANCESTORS`.
 	 *
 	 * `Link` points every response at the RFC 9727 API catalog, except a
 	 * document's markdown. That route handler sets `Link` itself, because only it
@@ -96,10 +107,7 @@ const nextConfig: NextConfig = {
 				headers: [
 					{ key: 'X-Content-Type-Options', value: 'nosniff' },
 					{ key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-					{
-						key: 'Content-Security-Policy',
-						value: "frame-ancestors 'self' https://*.sanity.studio",
-					},
+					{ key: 'Content-Security-Policy', value: FRAME_ANCESTORS },
 				],
 			},
 			{
