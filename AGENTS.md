@@ -21,6 +21,9 @@ before you touch it:
   mandates one.
 - @.agents/rules/llm.md — the LLM layer (GEO): every page and post as markdown, `/llms.txt`,
   JSON-LD. A new section, document type or route is not finished until agents can read it.
+- @.agents/rules/alt-text.md — image alt text is the asset's `altText` in the media library, and
+  no schema declares an alt field of its own. Read it before adding an image field or rendering an
+  image.
 
 Agent skills live in `.agents/skills/` (symlinked into `.claude/skills/`) and are verbatim upstream
 copies — see [`.agents/skills/README.md`](.agents/skills/README.md) before editing one.
@@ -124,7 +127,9 @@ Use constructors for consistency (located in `src/sanity/schema/constructors/`):
 - **`defineLink()`**: returns a reference to the shared `link` / `linkWithLabel` registered type (no inline fields). A link resolves to one of: an **internal destination** (`internalDestination` object — a page/post/linkable-doc reference or a static route), an **external URL** (`http`/`https`/`mailto`/`tel`), or a **file download**. Page references support a section anchor (`sectionId` → `#id`). Optional `withLabel` param
 - **`defineImage()`**: image field with Sanity CDN, hotspot, dimensions, LQIP
   placeholder metadata (`metadata: ['lqip']` — a base64 data URI `SmartImage`
-  hands straight to `next/image` as `blurDataURL`, no decoder needed)
+  hands straight to `next/image` as `blurDataURL`, no decoder needed). Throws on
+  an alt sub-field: alt text is the asset's media-library `altText`
+  (`.agents/rules/alt-text.md`)
 
 Custom Studio inputs live in `src/sanity/components/` (e.g. `PaddingInput`, `SectionIdInput`).
 

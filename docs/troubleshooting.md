@@ -152,8 +152,17 @@ The section component is not spreading its props into `<Section>`:
 
 ### Console: `SmartImage: no alt text for ...`
 
-Development-only. Set `altText` on the asset in the media library, pass an `alt`
-prop, or pass `decorative` if the image is genuinely presentational.
+Development-only. Set `altText` on the asset in the media library. If the image
+is genuinely presentational, pass `decorative` instead. A component can also
+pass an `alt` prop from data it already has, such as a brand name, but the
+asset's `altText` overrides it.
+
+### Studio: `defineImage('…'): remove the "alt" field`
+
+An image field declared an alt sub-field. Alt text belongs to the asset, so
+delete the field and set `altText` in the media library. If the dataset already
+holds values in that field, move them first: see
+[`.agents/rules/alt-text.md`](../.agents/rules/alt-text.md).
 
 ### A link renders nothing
 

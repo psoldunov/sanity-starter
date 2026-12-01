@@ -134,6 +134,11 @@ export type SmartImageProps = {
 	preload?: boolean;
 	fill?: boolean;
 	sizes?: string;
+	/**
+	 * Fallback for an asset with no `altText` in the media library yet, such as
+	 * a brand name or a post title. The asset's `altText` always wins. Pass a
+	 * value the component already has; never read it from a CMS alt field.
+	 */
 	alt?: string;
 	/**
 	 * Marks the image as purely decorative, which is the only case where an

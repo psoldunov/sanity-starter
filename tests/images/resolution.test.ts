@@ -33,13 +33,15 @@ describe('isDereferencedAsset', () => {
 });
 
 describe('resolveAltText', () => {
-	test('an explicit alt beats the media library', () => {
-		expect(resolveAltText({ alt: 'Local', altText: 'Global' })).toBe('Local');
+	test('the media library beats a component fallback', () => {
+		expect(resolveAltText({ alt: 'Local', altText: 'Global' })).toBe('Global');
 	});
 
-	test('falls back to the media library, then the caption', () => {
-		expect(resolveAltText({ altText: 'Global' })).toBe('Global');
-		expect(resolveAltText({ caption: 'A caption' })).toBe('A caption');
+	test('falls back to the component alt, then the caption', () => {
+		expect(resolveAltText({ alt: 'Local', altText: '' })).toBe('Local');
+		expect(resolveAltText({ altText: '', caption: 'A caption' })).toBe(
+			'A caption',
+		);
 	});
 
 	test('decorative beats every source', () => {
