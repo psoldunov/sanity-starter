@@ -25,14 +25,19 @@ const NOT_MARKDOWN_PATH = `/:path((?!api/markdown/|${DOCUMENT_PATH}\\.md$).*)`;
  *
  * @remarks
  * `'self'` lets the embedded Studio frame the site in Presentation.
- * `https://*.sanity.io` lets the Sanity Dashboard (`www.sanity.io`) embed the
- * Studio, which `'self'` alone blocks; Sanity recommends this wildcard
- * (https://www.sanity.io/docs/dashboard/dashboard-configure).
+ * `https://www.sanity.io` lets the Sanity Dashboard embed the Studio. The
+ * Dashboard also runs a server-side check
+ * (`www.sanity.io/api/dashboard/applications/embeddable`) that ignores
+ * wildcards: with only `https://*.sanity.io` the Studio loads, yet the
+ * Dashboard still shows "Unable to load studio". Sanity's docs list either
+ * origin as enough (https://www.sanity.io/docs/dashboard/dashboard-configure);
+ * only the literal one passes the check (verified 2026-12-01).
+ * `https://*.sanity.io` covers Sanity's other subdomains.
  * `https://*.sanity.studio` covers a Studio on Sanity's hosting.
  * `X-Frame-Options` cannot express a list like this, so it is not set.
  */
 const FRAME_ANCESTORS =
-	"frame-ancestors 'self' https://*.sanity.io https://*.sanity.studio";
+	"frame-ancestors 'self' https://www.sanity.io https://*.sanity.io https://*.sanity.studio";
 
 /**
  * A URL an agent may ask for as markdown: no file extension, and not one of
