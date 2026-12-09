@@ -96,13 +96,46 @@ export function indexGroups(
 			.map((item) => item.entry);
 
 	return [
-		{ title: 'Pages', entries: pick(pageItems, 'listed') },
+		{
+			title: 'Pages',
+			entries: [
+				...pick(pageItems, 'listed'),
+				{
+					title: 'Blog',
+					url: siteUrl + htmlPathToMarkdownPath(documentPath('post')),
+					description: 'Writing, updates and announcements.',
+				},
+			],
+		},
 		{ title: 'Posts', entries: pick(postItems, 'listed') },
 		{
 			title: 'Optional',
 			entries: [...pick(pageItems, 'optional'), ...pick(postItems, 'optional')],
 		},
 	];
+}
+
+/**
+ * Builds the blog index markdown from the same public posts used by llms.txt.
+ *
+ * @param posts - Indexable posts.
+ * @param siteUrl - The site origin.
+ * @returns The blog index markdown.
+ */
+export function blogIndexMarkdown(
+	posts: IndexablePost[],
+	siteUrl: string,
+): string {
+	const entries =
+		indexGroups([], posts, { siteUrl }).find(({ title }) => title === 'Posts')
+			?.entries ?? [];
+	return blocks(
+		heading(1, 'Blog'),
+		'Writing, updates and announcements.',
+		entries.length
+			? bulletList(entries.map(({ title, url }) => linkTo(title, url)))
+			: '',
+	);
 }
 
 /**

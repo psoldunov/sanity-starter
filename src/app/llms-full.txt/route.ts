@@ -1,5 +1,9 @@
 import { pageToMarkdown, postToMarkdown } from '@/lib/markdown/document';
-import { isListed, llmsFullTxt } from '@/lib/markdown/indexFiles';
+import {
+	blogIndexMarkdown,
+	isListed,
+	llmsFullTxt,
+} from '@/lib/markdown/indexFiles';
 import { llmResponse } from '@/lib/markdown/response';
 import { getSiteUrl } from '@/lib/url';
 import {
@@ -50,6 +54,7 @@ export async function GET() {
 		siteDescription: settings?.siteDescription,
 	};
 	const documents = [
+		blogIndexMarkdown(posts, context.siteUrl),
 		...fullPages.flatMap((page) =>
 			page ? [pageToMarkdown(page, context)] : [],
 		),

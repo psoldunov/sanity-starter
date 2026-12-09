@@ -2,6 +2,7 @@ import { STATIC_ROUTES } from '@/config/linkables';
 import { API_CATALOG_LINK } from '@/config/llm';
 import { documentPath } from '@/lib/links';
 import { pageToMarkdown, postToMarkdown } from '@/lib/markdown/document';
+import { blogIndexMarkdown } from '@/lib/markdown/indexFiles';
 import {
 	htmlPathToMarkdownPath,
 	markdownPathToHtmlPath,
@@ -61,6 +62,7 @@ export async function generateStaticParams() {
 	]);
 
 	const paths = [
+		documentPath('post'),
 		...pages.flatMap(({ route }) => (route ? [route] : [])),
 		...posts.flatMap(({ slug }) => (slug ? [documentPath('post', slug)] : [])),
 	];
@@ -76,8 +78,7 @@ export async function generateStaticParams() {
  * agent holding the old URL would get a 404 where a browser gets the page.
  *
  * A section anchor or query string has no meaning in the markdown, so both are
- * dropped. A static route (`/posts`) has no markdown and its `.md` URL is a
- * 404, so the agent is sent to the HTML page instead.
+ * dropped. The blog index supports markdown. Other static routes use the HTML path.
  *
  * @param htmlPath - The requested page path.
  * @returns The redirect response, or `undefined` when no rule applies.
@@ -93,7 +94,9 @@ async function markdownRedirect(
 
 	const [target = ''] = match.url.split(/[?#]/);
 
-	const isStaticRoute = STATIC_ROUTES.some(({ path }) => path === target);
+	const isStaticRoute =
+		target !== documentPath('post') &&
+		STATIC_ROUTES.some(({ path }) => path === target);
 
 	return new Response(null, {
 		status: match.statusCode,
@@ -142,6 +145,13 @@ export async function GET(
 	const { path } = await params;
 	const htmlPath = markdownPathToHtmlPath(`/${path.join('/')}`);
 	if (!htmlPath) return notFound();
+
+	if (htmlPath === documentPath('post')) {
+		return documentResponse(
+			blogIndexMarkdown(await getIndexablePosts(), getSiteUrl()),
+			htmlPath,
+		);
+	}
 
 	if (htmlPath.startsWith(POST_PATH_PREFIX)) {
 		const slug = htmlPath.slice(POST_PATH_PREFIX.length);

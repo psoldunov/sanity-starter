@@ -3,7 +3,11 @@ import { notFound } from 'next/navigation';
 import Pagination from '@/components/blog/Pagination';
 import PostCard from '@/components/blog/PostCard';
 import Container from '@/components/layout/Container';
+import JsonLd from '@/components/utility/JsonLd';
+import { SITE_LOCALE } from '@/config';
 import { documentPath } from '@/lib/links';
+import { buildPageJsonLd } from '@/lib/structuredData';
+import { getSiteUrl } from '@/lib/url';
 import { getSettingsForMetadata } from '@/sanity/lib/fetchers';
 import { sanityFetch } from '@/sanity/lib/live';
 import { POSTS_COUNT_QUERY, POSTS_PAGE_QUERY } from '@/sanity/lib/queries';
@@ -86,12 +90,13 @@ export default async function PostsIndexPage({
 
 	const start = (currentPage - 1) * PAGE_SIZE;
 
-	const [{ data: posts }, { data: total }] = await Promise.all([
+	const [{ data: posts }, { data: total }, settings] = await Promise.all([
 		sanityFetch({
 			query: POSTS_PAGE_QUERY,
 			params: { start, end: start + PAGE_SIZE },
 		}),
 		sanityFetch({ query: POSTS_COUNT_QUERY, stega: false }),
+		getSettingsForMetadata(),
 	]);
 
 	const totalPages = Math.max(1, Math.ceil((total ?? 0) / PAGE_SIZE));
@@ -100,6 +105,21 @@ export default async function PostsIndexPage({
 
 	return (
 		<main id='main'>
+			{currentPage === 1 && (
+				<JsonLd
+					data={buildPageJsonLd({
+						siteUrl: getSiteUrl(),
+						path: documentPath('post'),
+						name: 'Blog',
+						description:
+							settings?.siteDescription ||
+							'Writing, updates and announcements.',
+						language: SITE_LOCALE.language,
+						homeName: settings?.siteName || 'Home',
+						type: 'CollectionPage',
+					})}
+				/>
+			)}
 			<Container className='py-16'>
 				<header className='mb-12 max-w-2xl'>
 					<h1 className='text-4xl font-semibold tracking-tight text-foreground'>

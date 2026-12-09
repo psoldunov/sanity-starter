@@ -238,10 +238,10 @@ the JSON-LD's breadcrumb and FAQ rules; the serializer output is checked by read
 - A page with no sections returns 404 as HTML and as markdown, so `sitemap.xml`, `/llms.txt`,
   `/llms-full.txt` and `/sitemap.md` leave it out. `sitemap.xml` reads the same
   `getIndexablePages` and `getIndexablePosts` as the LLM files.
-- A CMS redirect to a static route (for example `/blog` to `/posts`) answers the `.md` request with
-  the HTML path, because the static route has no markdown.
-- The blog index at `/posts` has no markdown. It is paginated, and the `Posts` group in
-  `/llms.txt` lists the same documents.
+- A CMS redirect to a static route without markdown answers with the HTML
+  path. A redirect to the blog index resolves to `/posts.md`.
+- `/posts.md` lists the published, indexable posts listed in the default
+  Posts group. It is the markdown counterpart of the unpaginated index URL.
 - The canonical URLs in the markdown come from Vercel's production URL (see
   [configuration → Site URL](./configuration.md#site-url)). Outside Vercel, they point at
   `localhost` unless `VERCEL_URL` is set ([deployment → Other platforms](./deployment.md#other-platforms)).
