@@ -103,6 +103,9 @@ anything else, and the command exits non-zero whenever it cannot be sure:
   to diff against, so it always builds. Getting this wrong is how a production
   domain ends up with nothing aliased to it.
 - **The previous SHA is not in the clone** — `git diff` errors, so it builds.
+- **`VERCEL_ENV=production`** — it always builds. Promoting a preview to
+  production rebuilds the same commit, so the diff against the previous SHA is
+  empty and would cancel the promotion.
 
 The one case it will skip is redeploying a commit that already deployed
 successfully and unchanged. Push an empty commit, or delete the file, if you
