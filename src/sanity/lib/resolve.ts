@@ -2,6 +2,15 @@ import { defineDocuments, defineLocations } from 'sanity/presentation';
 import { LINKABLE_DOCUMENTS } from '@/config/linkables';
 import { documentPath } from '@/lib/links';
 
+/**
+ * Where Presentation shows each document: a page at its route, and every
+ * `LINKABLE_DOCUMENTS` type at its public URL.
+ *
+ * A linkable document without a slug gets no location. A draft has no slug
+ * until the title generates one, and `documentPath` returns the index path for
+ * an empty slug, so an unguarded location would have that draft claim the
+ * index (`/posts`) as its own and highlight it.
+ */
 export const locations = {
 	page: defineLocations({
 		select: {

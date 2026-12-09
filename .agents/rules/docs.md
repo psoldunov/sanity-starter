@@ -65,7 +65,7 @@ rg '"(next|react|sanity|next-sanity|tailwindcss|@biomejs/biome)"' package.json
 ```
 
 At the time of writing: `next@16.5.1`, `react@19.3.1`, `sanity@7.0.0`, `next-sanity@13.5.2`,
-`tailwindcss@4.3.5`, `@biomejs/biome@2.6.10`, `bun@1.4.4`. Re-read them rather than trusting this
+`tailwindcss@4.3.5`, `@biomejs/biome@2.6.10`, `bun@1.4.5`. Re-read them rather than trusting this
 line — it goes stale too.
 
 Then:

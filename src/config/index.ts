@@ -3,6 +3,16 @@ import type { PaddingSize } from '@/types';
 
 export const DEFAULT_SITE_NAME = 'Sanity Starter';
 
+/**
+ * The blog index's heading and summary. Its HTML, metadata, JSON-LD and
+ * markdown all read them, so the page and its `.md` copy cannot drift apart.
+ */
+export const BLOG_INDEX = {
+	title: 'Blog',
+	description: 'Writing, updates and announcements.',
+	empty: 'No posts published yet.',
+} as const;
+
 export const PADDING_CONFIG: Record<
 	PaddingSize,
 	{

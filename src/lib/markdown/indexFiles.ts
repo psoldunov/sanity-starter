@@ -1,3 +1,4 @@
+import { BLOG_INDEX } from '@/config';
 import { documentPath } from '@/lib/links';
 import {
 	type DocumentSummary,
@@ -15,10 +16,10 @@ import {
 import { htmlPathToMarkdownPath } from '@/lib/markdown/paths';
 
 /** One document an index lists. */
-export type IndexEntry = { title: string; url: string; description: string };
+type IndexEntry = { title: string; url: string; description: string };
 
 /** A `## Heading` of entries, such as `Pages`. */
-export type IndexGroup = { title: string; entries: IndexEntry[] };
+type IndexGroup = { title: string; entries: IndexEntry[] };
 
 /** `geo.llmsListing`: `listed` (also when unset), `optional` or `unlisted`. */
 type Listing = string | null | undefined;
@@ -101,9 +102,9 @@ export function indexGroups(
 			entries: [
 				...pick(pageItems, 'listed'),
 				{
-					title: 'Blog',
+					title: BLOG_INDEX.title,
 					url: siteUrl + htmlPathToMarkdownPath(documentPath('post')),
-					description: 'Writing, updates and announcements.',
+					description: BLOG_INDEX.description,
 				},
 			],
 		},
@@ -116,9 +117,11 @@ export function indexGroups(
 }
 
 /**
- * Builds the blog index markdown from the same public posts used by llms.txt.
+ * The blog index as markdown: what `/posts` shows, unpaginated. Every
+ * indexable post is in it whatever its `llmsListing`, which decides only the
+ * index files; each reads as its title and excerpt, as on its card.
  *
- * @param posts - Indexable posts.
+ * @param posts - Indexable posts, newest first.
  * @param siteUrl - The site origin.
  * @returns The blog index markdown.
  */
@@ -126,15 +129,20 @@ export function blogIndexMarkdown(
 	posts: IndexablePost[],
 	siteUrl: string,
 ): string {
-	const entries =
-		indexGroups([], posts, { siteUrl }).find(({ title }) => title === 'Posts')
-			?.entries ?? [];
+	const entries = posts.flatMap(({ slug, title, excerpt }) => {
+		if (!slug) return [];
+		const link = linkTo(
+			inline(title) || slug,
+			siteUrl + htmlPathToMarkdownPath(documentPath('post', slug)),
+		);
+		const summary = inline(excerpt);
+		return [summary ? `${link}: ${summary}` : link];
+	});
+
 	return blocks(
-		heading(1, 'Blog'),
-		'Writing, updates and announcements.',
-		entries.length
-			? bulletList(entries.map(({ title, url }) => linkTo(title, url)))
-			: '',
+		heading(1, BLOG_INDEX.title),
+		BLOG_INDEX.description,
+		entries.length ? bulletList(entries) : BLOG_INDEX.empty,
 	);
 }
 

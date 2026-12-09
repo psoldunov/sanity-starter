@@ -21,7 +21,7 @@ import {
 } from '@/sanity/lib/fetchers';
 
 /**
- * @file A page or post as markdown, for AI agents.
+ * @file A page, a post or the blog index as markdown, for AI agents.
  *
  * Nobody requests this URL directly. A rewrite in `next.config.ts` sends it
  * every `/<path>.md` request, and a page URL requested with
@@ -44,17 +44,12 @@ export const dynamic = 'force-static';
 const POST_PATH_PREFIX = `${documentPath('post')}/`;
 
 /**
- * The markdown path of every indexable page and post, prerendered at build
- * time. Unlisted documents are included: they are left out of the index
- * files, not out of the markdown.
- *
- * The directive is here because fallow's Next plugin knows
- * `generateStaticParams` on pages but not on route handlers, where Next reads
- * it just the same (route.md → "Static Generation").
+ * The markdown path of the blog index and every indexable page and post,
+ * prerendered at build time. Unlisted documents are included: they are left
+ * out of the index files, not out of the markdown.
  *
  * @returns One `path` param per document, e.g. `{ path: ['about.md'] }`.
  */
-// fallow-ignore-next-line unused-export
 export async function generateStaticParams() {
 	const [pages, posts] = await Promise.all([
 		getIndexablePages(),
@@ -131,7 +126,7 @@ async function postMarkdown(slug: string): Promise<Response> {
 }
 
 /**
- * Serves a page's or post's markdown, follows a redirect rule, or answers
+ * Serves the blog index's, a page's or a post's markdown, follows a redirect rule, or answers
  * 404. A `noIndex` page gets no markdown, as `postMarkdown` explains.
  *
  * @param _request - Unread; the route is static.

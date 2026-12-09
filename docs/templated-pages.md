@@ -168,9 +168,12 @@ Adding `/events`, backed by an `event` document:
      the events' markdown to `/llms-full.txt`.
    - **Markdown requests for the index.** `PAGE_PATH` in
      [`next.config.ts`](../next.config.ts) redirects a page URL requested with
-     `Accept: text/markdown` to its `.md` URL. The paginated `/events` index has
-     no markdown, so add `(?!events$)` beside the `(?!posts$)` already there.
-     Otherwise an agent asking for it is redirected to a 404.
+     `Accept: text/markdown` to its `.md` URL, so an `/events` index without
+     markdown sends agents to a 404. Give it markdown the way `/posts` has it
+     (`blogIndexMarkdown` in
+     [`src/lib/markdown/indexFiles.ts`](../src/lib/markdown/indexFiles.ts),
+     dispatched in the markdown route), or leave it out of `PAGE_PATH` with a
+     `(?!events$)` lookahead after the `(?:api|admin|_next)` one.
    - **JSON-LD.** Add a builder like `buildPostJsonLd` (an `Event`, with a
      breadcrumb through `/events`) and render it with `<JsonLd>` on the route.
 

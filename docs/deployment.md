@@ -87,8 +87,9 @@ old origin.
 ### 7. Skipped builds
 
 [`vercel.json`](../vercel.json) points `ignoreCommand` at
-[`scripts/vercel-ignore.sh`](../scripts/vercel-ignore.sh), so a commit that
-touches only prose and agent configuration does not spend a production build.
+[`scripts/vercel-ignore.sh`](../scripts/vercel-ignore.sh), so a preview of a commit
+that touches only prose and agent configuration does not spend a build.
+Production always builds.
 The logic sits in a script because Vercel rejects an `ignoreCommand` longer
 than 256 characters. Excluded: `docs/`, `.github/`, `.claude/`, `.vscode/`, `.ensemblr/`,
 `.mcp.json`, `doctor.config.json`, `.fallowrc.jsonc` and any `*.md`. A skipped
@@ -107,14 +108,14 @@ anything else, and the command exits non-zero whenever it cannot be sure:
   production rebuilds the same commit, so the diff against the previous SHA is
   empty and would cancel the promotion.
 
-The one case it will skip is redeploying a commit that already deployed
-successfully and unchanged. Push an empty commit, or delete the file, if you
+On a preview, the one case it will skip is redeploying a commit that already
+deployed successfully and unchanged. Push an empty commit, or delete the file, if you
 need to force that build.
 
 ## Other platforms
 
 Nothing here is Vercel-specific except the site URL, which `getSiteUrl()`
-reads from Vercel's variables. Anywhere that runs a Node 22.12+ Next server works:
+reads from Vercel's variables. Anywhere that runs a Node 22.21+ Next server works:
 
 ```bash
 bun install     # runs typegen via postinstall

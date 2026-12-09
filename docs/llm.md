@@ -240,8 +240,9 @@ the JSON-LD's breadcrumb and FAQ rules; the serializer output is checked by read
   `getIndexablePages` and `getIndexablePosts` as the LLM files.
 - A CMS redirect to a static route without markdown answers with the HTML
   path. A redirect to the blog index resolves to `/posts.md`.
-- `/posts.md` lists the published, indexable posts listed in the default
-  Posts group. It is the markdown counterpart of the unpaginated index URL.
+- `/posts.md` is the markdown counterpart of the unpaginated blog index. It
+  lists every published, indexable post with its excerpt, whatever its
+  listing setting. Its copy in `/llms-full.txt` leaves out unlisted posts.
 - The canonical URLs in the markdown come from Vercel's production URL (see
   [configuration → Site URL](./configuration.md#site-url)). Outside Vercel, they point at
   `localhost` unless `VERCEL_URL` is set ([deployment → Other platforms](./deployment.md#other-platforms)).

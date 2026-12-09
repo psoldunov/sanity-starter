@@ -16,7 +16,7 @@ import {
 
 /**
  * @file `/llms-full.txt`: every listed page's and post's markdown in one file —
- * pages in route order, then posts newest first — for an agent that wants the
+ * the blog index, then pages in route order, then posts newest first — for an agent that wants the
  * whole site in one read. Optional documents are included; unlisted ones are
  * not.
  */
@@ -53,8 +53,11 @@ export async function GET() {
 		siteUrl: getSiteUrl(),
 		siteDescription: settings?.siteDescription,
 	};
+	const listedPosts = posts.filter(({ llmsListing }) => isListed(llmsListing));
 	const documents = [
-		blogIndexMarkdown(posts, context.siteUrl),
+		...(listedPosts.length
+			? [blogIndexMarkdown(listedPosts, context.siteUrl)]
+			: []),
 		...fullPages.flatMap((page) =>
 			page ? [pageToMarkdown(page, context)] : [],
 		),
