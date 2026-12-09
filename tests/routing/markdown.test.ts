@@ -62,7 +62,7 @@ describe('llms.txt listing', () => {
 		);
 
 		expect(urls).toEqual({
-			Pages: ['https://example.com/index.md'],
+			Pages: ['https://example.com/index.md', 'https://example.com/posts.md'],
 			Posts: ['https://example.com/posts/hi.md'],
 			Optional: ['https://example.com/faq.md'],
 		});
