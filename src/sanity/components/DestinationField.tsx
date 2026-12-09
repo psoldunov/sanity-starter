@@ -1,6 +1,7 @@
 'use client';
 
-import { FormField, type ObjectFieldProps } from 'sanity';
+import type { ObjectFieldProps } from 'sanity';
+import { FormField } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 
 /**
  * Field wrapper for the `internalDestination` object. Sanity renders object
