@@ -243,3 +243,14 @@ jobs:
             .next/cache
             !.next/cache/fetch-cache
           key: ${{ steps.next-cache.outputs.cache-primary-key }}
+
+      - name: Install Chromium for E2E
+        if: steps.build.outcome == 'success' && hashFiles('tests/e2e/**/*.spec.*', 'tests/e2e/**/*.test.*') != ''
+        run: bunx playwright install --with-deps chromium
+
+      - name: Run E2E against the production build
+        if: steps.build.outcome == 'success' && hashFiles('tests/e2e/**/*.spec.*', 'tests/e2e/**/*.test.*') != ''
+        env:
+          E2E_START_SERVER: '1'
+          SANITY_API_READ_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
+        run: bun run test:e2e
