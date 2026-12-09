@@ -5,8 +5,14 @@
 # caps `ignoreCommand` at 256 characters.
 #
 # Builds when there is no known-good commit to diff against (first deploy, or
-# after a failed one) and when a shallow clone misses the previous SHA. Every
-# path exits 0 or 1, the only codes Vercel accepts.
+# after a failed one) and when a shallow clone misses the previous SHA. Always
+# builds production: promoting a preview rebuilds the same commit, so the diff
+# against it is empty and would cancel the promotion. Every path exits 0 or 1,
+# the only codes Vercel accepts.
+
+if [ "$VERCEL_ENV" = "production" ]; then
+	exit 1
+fi
 
 if [ -z "$VERCEL_GIT_PREVIOUS_SHA" ]; then
 	exit 1

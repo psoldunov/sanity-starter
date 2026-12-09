@@ -17,3 +17,16 @@ Keep validation and no-JavaScript URL checks enabled. Gate tests that deliver to
 a destination behind `E2E_ALLOW_SUBMIT=1`, and point the test server at a dummy
 receiver that accepts synthetic values. A browser route intercept cannot
 observe the Server Action's outbound fetch. Check delivery at the receiver.
+
+## Spam protection
+
+A honeypot can acknowledge a submission and stop before delivery when the
+hidden field is filled. Keep the field out of keyboard navigation and the
+accessibility tree. If you log a drop, log the event without field values or
+an address.
+
+An in-memory sliding window limits bursts within one server instance:
+`createRateLimit` in `src/lib/rateLimit.ts` holds one and expires idle keys.
+Key it on a client address supplied by a trusted proxy, and call it before
+calling a destination. Each instance has its own counters, which reset
+on cold starts. Use a shared limiter when the site needs a global bound.

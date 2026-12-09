@@ -49,7 +49,7 @@ Site on <http://localhost:3000>, Studio on <http://localhost:3000/admin>. A new
 dataset renders nothing until you publish a `settings` document and a page with
 route `/`.
 
-Prerequisites: Bun 1.4.2+, Node 22.12+, and a free
+Prerequisites: Bun 1.4.2+, Node 22.21+, and a free
 [Sanity](https://www.sanity.io/) project. Full walkthrough in
 [docs/getting-started.md](./docs/getting-started.md).
 

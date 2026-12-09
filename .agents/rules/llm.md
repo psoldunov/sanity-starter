@@ -12,7 +12,7 @@ change here.
 
 | Surface | Source | Rendering |
 | --- | --- | --- |
-| `/<route>.md`, `/index.md`, `/posts/<slug>.md` | `src/app/api/markdown/[...path]/route.ts`, reached by an `afterFiles` rewrite | `●` |
+| `/<route>.md`, `/index.md`, `/posts.md`, `/posts/<slug>.md` | `src/app/api/markdown/[...path]/route.ts`, reached by an `afterFiles` rewrite | `●` |
 | `Accept: text/markdown` on a page or post URL | `redirects()` in `next.config.ts` → 307 to its `.md` URL | — |
 | `/llms.txt`, `/llms-full.txt`, `/sitemap.md` | `src/app/<file>/route.ts`, built by `src/lib/markdown/indexFiles.ts` | `○` |
 | `/robots.txt` with `Content-Signal` | `src/app/robots.ts` (the rule's `other` field), values in `src/config/llm.ts` | `○` |

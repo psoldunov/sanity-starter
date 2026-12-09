@@ -85,7 +85,7 @@ jobs:
           REPORT="$RUNNER_TEMP/react-doctor.json"
           rm -f "$REPORT"
           STATUS=0
-          bunx react-doctor@0.9.22 . --json --json-out "$REPORT" || STATUS=$?
+          bunx react-doctor@0.9.23 . --json --json-out "$REPORT" || STATUS=$?
           # Fail closed: a run that died before writing its report has not
           # passed, whatever its exit code says.
           if [ ! -s "$REPORT" ]; then
@@ -135,7 +135,7 @@ jobs:
           if [ -z "$FALLOW_BASE" ]; then
             FALLOW_BASE="$(git rev-parse --verify --quiet 'HEAD^' || echo HEAD)"
           fi
-          bunx fallow@3.41.0 audit --base "$FALLOW_BASE"
+          bunx fallow@3.56.0 audit --base "$FALLOW_BASE"
         env:
           FALLOW_BASE: ${{ github.event.pull_request.base.ref && format('origin/{0}', github.event.pull_request.base.ref) || '' }}
 
@@ -243,3 +243,14 @@ jobs:
             .next/cache
             !.next/cache/fetch-cache
           key: ${{ steps.next-cache.outputs.cache-primary-key }}
+
+      - name: Install Chromium for E2E
+        if: steps.build.outcome == 'success' && hashFiles('tests/e2e/**/*.spec.*', 'tests/e2e/**/*.test.*') != ''
+        run: bunx playwright install --with-deps chromium
+
+      - name: Run E2E against the production build
+        if: steps.build.outcome == 'success' && hashFiles('tests/e2e/**/*.spec.*', 'tests/e2e/**/*.test.*') != ''
+        env:
+          E2E_START_SERVER: '1'
+          SANITY_API_READ_TOKEN: ${{ secrets.SANITY_API_READ_TOKEN }}
+        run: bun run test:e2e

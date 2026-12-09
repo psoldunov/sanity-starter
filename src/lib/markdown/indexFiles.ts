@@ -1,3 +1,4 @@
+import { BLOG_INDEX } from '@/config';
 import { documentPath } from '@/lib/links';
 import {
 	type DocumentSummary,
@@ -15,10 +16,10 @@ import {
 import { htmlPathToMarkdownPath } from '@/lib/markdown/paths';
 
 /** One document an index lists. */
-export type IndexEntry = { title: string; url: string; description: string };
+type IndexEntry = { title: string; url: string; description: string };
 
 /** A `## Heading` of entries, such as `Pages`. */
-export type IndexGroup = { title: string; entries: IndexEntry[] };
+type IndexGroup = { title: string; entries: IndexEntry[] };
 
 /** `geo.llmsListing`: `listed` (also when unset), `optional` or `unlisted`. */
 type Listing = string | null | undefined;
@@ -96,13 +97,53 @@ export function indexGroups(
 			.map((item) => item.entry);
 
 	return [
-		{ title: 'Pages', entries: pick(pageItems, 'listed') },
+		{
+			title: 'Pages',
+			entries: [
+				...pick(pageItems, 'listed'),
+				{
+					title: BLOG_INDEX.title,
+					url: siteUrl + htmlPathToMarkdownPath(documentPath('post')),
+					description: BLOG_INDEX.description,
+				},
+			],
+		},
 		{ title: 'Posts', entries: pick(postItems, 'listed') },
 		{
 			title: 'Optional',
 			entries: [...pick(pageItems, 'optional'), ...pick(postItems, 'optional')],
 		},
 	];
+}
+
+/**
+ * The blog index as markdown: what `/posts` shows, unpaginated. Every
+ * indexable post is in it whatever its `llmsListing`, which decides only the
+ * index files; each reads as its title and excerpt, as on its card.
+ *
+ * @param posts - Indexable posts, newest first.
+ * @param siteUrl - The site origin.
+ * @returns The blog index markdown.
+ */
+export function blogIndexMarkdown(
+	posts: IndexablePost[],
+	siteUrl: string,
+): string {
+	const entries = posts.flatMap(({ slug, title, excerpt }) => {
+		if (!slug) return [];
+		const link = linkTo(
+			inline(title) || slug,
+			siteUrl + htmlPathToMarkdownPath(documentPath('post', slug)),
+		);
+		const summary = inline(excerpt);
+		return [summary ? `${link}: ${summary}` : link];
+	});
+
+	return blocks(
+		heading(1, BLOG_INDEX.title),
+		BLOG_INDEX.description,
+		entries.length ? bulletList(entries) : BLOG_INDEX.empty,
+	);
 }
 
 /**

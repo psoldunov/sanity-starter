@@ -41,9 +41,7 @@ const FRAME_ANCESTORS =
 
 /**
  * A URL an agent may ask for as markdown: no file extension, and not one of
- * the app's own routes (`/api`, the Studio at `/admin`, `/_next`) or the blog
- * index at `/posts`, which is paginated and has no markdown of its own — the
- * `Posts` group in `/llms.txt` is its counterpart. A path with a dot is a
+ * the app's own routes (`/api`, the Studio at `/admin`, `/_next`). A path with a dot is a
  * file, so `/sitemap.xml` or `/llms.txt` requested with `Accept: text/markdown`
  * still gets the file.
  *
@@ -53,7 +51,7 @@ const FRAME_ANCESTORS =
  * otherwise an agent asking for its markdown gets a 404 where a browser gets
  * the page.
  */
-const PAGE_PATH = '/:path((?!(?:api|admin|_next)(?:/|$))(?!posts$)[^.]+)';
+const PAGE_PATH = '/:path((?!(?:api|admin|_next)(?:/|$))[^.]+)';
 
 /**
  * `Accept` lists `text/markdown` before any `text/html`. Next anchors the

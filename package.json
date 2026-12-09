@@ -4,7 +4,7 @@
 	"private": true,
 	"type": "module",
 	"engines": {
-		"node": ">=22.12"
+		"node": ">=22.21"
 	},
 	"scripts": {
 		"predev": "bun run typegen",
@@ -26,39 +26,42 @@
 		"sections:gen": "bun scripts/sections-gen.ts",
 		"comments:check": "bun scripts/comments-check.ts",
 		"postinstall": "./scripts/postinstall.sh",
-		"analyze": "bunx react-doctor@0.9.22 . && bunx fallow@3.41.0 audit"
+		"analyze": "bunx react-doctor@0.9.23 . && bunx fallow@3.56.0 audit"
 	},
 	"dependencies": {
-		"@portabletext/markdown": "^2.9.6",
-		"@portabletext/react": "^8.0.1",
+		"@portabletext/markdown": "^2.9.7",
+		"@portabletext/react": "^8.0.2",
 		"@sanity/asset-utils": "^2.3.0",
-		"@sanity/icons": "^5.4.0",
+		"@sanity/icons": "^5.4.1",
 		"@sanity/image-url": "^2.2.0",
-		"@sanity/orderable-document-list": "^2.0.30",
-		"@sanity/ui": "^4.4.12",
+		"@sanity/orderable-document-list": "^3.0.2",
+		"@sanity/ui": "^4.4.16",
 		"@sanity/webhook": "^4.0.4",
 		"clsx": "^2.1.1",
-		"lucide-react": "^1.78.0",
-		"next": "^16.4.6",
-		"next-sanity": "^13.5.1",
+		"lucide-react": "^1.89.0",
+		"next": "^16.5.1",
+		"next-sanity": "^13.5.2",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
-		"sanity": "^6.24.0",
-		"sanity-plugin-media": "^6.6.4",
+		"sanity": "^7.0.0",
+		"sanity-plugin-media": "^7.1.1",
 		"server-only": "^0.0.1",
-		"styled-components": "^6.6.0",
-		"tailwind-merge": "^3.7.1"
+		"styled-components": "^6.7.0",
+		"tailwind-merge": "^3.7.3"
+	},
+	"overrides": {
+		"@sanity/client": "^8.18.0"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.8",
-		"@playwright/test": "^1.65.1",
-		"@sanity/cli": "^8.33.0",
+		"@biomejs/biome": "2.6.10",
+		"@playwright/test": "^1.65.2",
+		"@sanity/cli": "^8.40.1",
 		"@tailwindcss/postcss": "^4.3.5",
 		"@types/bun": "^1.4.5",
-		"@types/node": "^26.6.6",
-		"@types/react": "^19.3.0",
+		"@types/node": "^26.6.11",
+		"@types/react": "^19.3.3",
 		"@types/react-dom": "^19.3.0",
-		"oxc-parser": "^0.157.0",
+		"oxc-parser": "^0.162.0",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^7.0.2"
 	}

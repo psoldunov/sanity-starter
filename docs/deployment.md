@@ -87,8 +87,9 @@ old origin.
 ### 7. Skipped builds
 
 [`vercel.json`](../vercel.json) points `ignoreCommand` at
-[`scripts/vercel-ignore.sh`](../scripts/vercel-ignore.sh), so a commit that
-touches only prose and agent configuration does not spend a production build.
+[`scripts/vercel-ignore.sh`](../scripts/vercel-ignore.sh), so a preview of a commit
+that touches only prose and agent configuration does not spend a build.
+Production always builds.
 The logic sits in a script because Vercel rejects an `ignoreCommand` longer
 than 256 characters. Excluded: `docs/`, `.github/`, `.claude/`, `.vscode/`, `.ensemblr/`,
 `.mcp.json`, `doctor.config.json`, `.fallowrc.jsonc` and any `*.md`. A skipped
@@ -103,15 +104,18 @@ anything else, and the command exits non-zero whenever it cannot be sure:
   to diff against, so it always builds. Getting this wrong is how a production
   domain ends up with nothing aliased to it.
 - **The previous SHA is not in the clone** — `git diff` errors, so it builds.
+- **`VERCEL_ENV=production`** — it always builds. Promoting a preview to
+  production rebuilds the same commit, so the diff against the previous SHA is
+  empty and would cancel the promotion.
 
-The one case it will skip is redeploying a commit that already deployed
-successfully and unchanged. Push an empty commit, or delete the file, if you
+On a preview, the one case it will skip is redeploying a commit that already
+deployed successfully and unchanged. Push an empty commit, or delete the file, if you
 need to force that build.
 
 ## Other platforms
 
 Nothing here is Vercel-specific except the site URL, which `getSiteUrl()`
-reads from Vercel's variables. Anywhere that runs a Node 22.12+ Next server works:
+reads from Vercel's variables. Anywhere that runs a Node 22.21+ Next server works:
 
 ```bash
 bun install     # runs typegen via postinstall
@@ -150,3 +154,17 @@ deployment. To host the Studio separately instead, deploy it with
 - [ ] A page with route `/` exists and is published
 
 Related: [configuration](./configuration.md) · [troubleshooting](./troubleshooting.md)
+
+## Check the public origin before launch
+
+A public production deployment can be indexed before a custom domain is
+attached. Check the canonical and /robots.txt on the *.vercel.app alias
+before sharing it. Use Vercel Deployment Protection for a private review
+site. For a public review site that should stay out of search, send
+X-Robots-Tag: noindex from the review host and allow crawlers to read it.
+Check the header on the served response.
+
+When auditing a local production build, set VERCEL_URL to the intended host
+without a scheme before building. With neither Vercel URL variable set,
+the build uses localhost and PORT (3000 by default) in its absolute URLs.
+Rebuild after changing the host and inspect a page canonical and the sitemap.

@@ -89,7 +89,11 @@ export default async function RootLayout({
 	]);
 
 	return (
-		<html lang={SITE_LOCALE.language} suppressHydrationWarning>
+		<html
+			lang={SITE_LOCALE.language}
+			data-scroll-behavior='smooth'
+			suppressHydrationWarning
+		>
 			<body
 				className={cn(
 					geistSans.variable,

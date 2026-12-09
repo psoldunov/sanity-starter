@@ -8,9 +8,9 @@ From nothing to a running site with an editable Studio.
   test runner and `bun run` for every script. Do not introduce npm or yarn
   commands. The exact version is pinned in [`mise.toml`](../mise.toml); if you
   use [mise](https://mise.jdx.dev), `mise install` sets up Bun and Biome for you.
-- **Node.js 22.12 or newer.** Declared in `engines` in
+- **Node.js 22.21 or newer.** Declared in `engines` in
   [`package.json`](../package.json). Next and the Sanity CLI both need it even
-  though Bun drives the scripts.
+  though Bun drives the scripts, and Studio 7 needs 22.21.
 - **A Sanity account.** Free at [sanity.io](https://www.sanity.io/).
 
 ## 1. Create a Sanity project

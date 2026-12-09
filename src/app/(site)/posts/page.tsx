@@ -3,7 +3,12 @@ import { notFound } from 'next/navigation';
 import Pagination from '@/components/blog/Pagination';
 import PostCard from '@/components/blog/PostCard';
 import Container from '@/components/layout/Container';
+import JsonLd from '@/components/utility/JsonLd';
+import { BLOG_INDEX, SITE_LOCALE } from '@/config';
 import { documentPath } from '@/lib/links';
+import { htmlPathToMarkdownPath } from '@/lib/markdown/paths';
+import { buildPageJsonLd } from '@/lib/structuredData';
+import { getSiteUrl } from '@/lib/url';
 import { getSettingsForMetadata } from '@/sanity/lib/fetchers';
 import { sanityFetch } from '@/sanity/lib/live';
 import { POSTS_COUNT_QUERY, POSTS_PAGE_QUERY } from '@/sanity/lib/queries';
@@ -15,6 +20,8 @@ const PAGE_SIZE = 9;
  * Metadata for the blog index. Page 1 is canonical to `/posts`; page N > 1 to
  * `/posts?page=N`, so each page is its own indexable URL. An invalid `page`
  * param falls back to `/posts` — the page itself 404s, so nothing is indexed.
+ * Page 1 names `/posts.md` as its `text/markdown` alternate; that markdown is
+ * the unpaginated list, so later pages name none.
  *
  * @param props.searchParams - The request's search params.
  * @returns The page metadata.
@@ -33,10 +40,17 @@ export async function generateMetadata({
 	const canonical = page !== null && page > 1 ? `${base}?page=${page}` : base;
 
 	return {
-		title: 'Blog',
-		description:
-			settings?.siteDescription || 'Writing, updates and announcements.',
-		alternates: { canonical },
+		title: BLOG_INDEX.title,
+		description: settings?.siteDescription || BLOG_INDEX.description,
+		alternates: {
+			canonical,
+			types:
+				page === 1
+					? {
+							'text/markdown': `${getSiteUrl()}${htmlPathToMarkdownPath(base)}`,
+						}
+					: undefined,
+		},
 	};
 }
 
@@ -86,12 +100,13 @@ export default async function PostsIndexPage({
 
 	const start = (currentPage - 1) * PAGE_SIZE;
 
-	const [{ data: posts }, { data: total }] = await Promise.all([
+	const [{ data: posts }, { data: total }, settings] = await Promise.all([
 		sanityFetch({
 			query: POSTS_PAGE_QUERY,
 			params: { start, end: start + PAGE_SIZE },
 		}),
 		sanityFetch({ query: POSTS_COUNT_QUERY, stega: false }),
+		getSettingsForMetadata(),
 	]);
 
 	const totalPages = Math.max(1, Math.ceil((total ?? 0) / PAGE_SIZE));
@@ -100,19 +115,30 @@ export default async function PostsIndexPage({
 
 	return (
 		<main id='main'>
+			{currentPage === 1 && (
+				<JsonLd
+					data={buildPageJsonLd({
+						siteUrl: getSiteUrl(),
+						path: documentPath('post'),
+						name: BLOG_INDEX.title,
+						description: settings?.siteDescription || BLOG_INDEX.description,
+						language: SITE_LOCALE.language,
+						homeName: settings?.siteName || 'Home',
+						type: 'CollectionPage',
+					})}
+				/>
+			)}
 			<Container className='py-16'>
 				<header className='mb-12 max-w-2xl'>
 					<h1 className='text-4xl font-semibold tracking-tight text-foreground'>
-						Blog
+						{BLOG_INDEX.title}
 					</h1>
-					<p className='mt-4 text-lg text-muted'>
-						Writing, updates and announcements.
-					</p>
+					<p className='mt-4 text-lg text-muted'>{BLOG_INDEX.description}</p>
 				</header>
 
 				{posts.length === 0 ? (
 					<p className='rounded-theme border border-dashed border-border p-12 text-center text-muted'>
-						No posts published yet.
+						{BLOG_INDEX.empty}
 					</p>
 				) : (
 					<div className='grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3'>

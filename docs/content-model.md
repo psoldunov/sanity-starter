@@ -242,3 +242,17 @@ Option types live in
 6. If it has a public URL, give it markdown, a group in `/llms.txt` and JSON-LD
    ([the LLM layer](./llm.md#a-new-document-type)).
 7. `bun run typegen`.
+
+## Article embeds and horizontal scrolling
+
+For a custom HTML article block, run the snippet in a sandboxed iframe with
+an opaque origin. Render a recognized video with its provider player URL.
+Grant allow-same-origin only for exact, trusted provider hosts that need
+their origin for playback. Keep the site's own hosts out of that list.
+If a snippet reports its height with postMessage, check the sending frame
+and message shape and clamp the requested size before applying it.
+
+When adding a table or code block with horizontal overflow, give its scroll
+container keyboard focus and a region name. Use the caption when available,
+then the preceding heading plus the block type. Disambiguate repeated labels
+within the article. Keep visible captions when a reader needs them.

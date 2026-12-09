@@ -38,6 +38,18 @@ function warnOnMissingAlt(
 }
 
 /**
+ * The fetch priority for an image. Next's `preload` adds the preload link but
+ * leaves the `<img>` at the browser's default priority, so the LCP image asks
+ * for `high` itself.
+ *
+ * @param preload - Whether the image is the page's preloaded LCP image.
+ * @returns `'high'` for a preloaded image, otherwise `undefined`.
+ */
+function fetchPriorityFor(preload: boolean | undefined) {
+	return preload ? ('high' as const) : undefined;
+}
+
+/**
  * Renders a Sanity image with `next/image`, supporting both dereferenced and
  * referenced assets. Dereferenced assets carry Sanity's LQIP — a base64 data
  * URI usable as-is — which becomes the blur placeholder.
@@ -133,6 +145,7 @@ export default function SmartImage({
 			sizes={resolveImageSizes(sizes, fill)}
 			quality={quality}
 			preload={preload}
+			fetchPriority={fetchPriorityFor(preload)}
 			{...rest}
 		/>
 	);

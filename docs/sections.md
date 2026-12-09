@@ -309,3 +309,12 @@ ones receive a populated object.
 
 Related: [architecture](./architecture.md) · [links](./links.md) ·
 [LLM layer](./llm.md) · [performance](./performance.md)
+
+## Seed sections through the API
+
+Sanity validates a section's padding object when padding is enabled.
+Studio defaults do not fill fields in an API mutation. Include the
+padding object with valid top and bottom values from PADDING_CONFIG.
+Omit it for a section with disablePadding. Use lowercase slugs for preview
+page routes as well as published pages. Run the Sanity CLI's documents
+validate command against the target dataset and check the result after seeding.
