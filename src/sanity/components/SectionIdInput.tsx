@@ -3,13 +3,13 @@
 import { Card, Select, Stack, Text } from '@sanity/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-	FormField,
 	type StringInputProps,
 	set,
 	unset,
 	useDocumentStore,
 	useFormValue,
 } from 'sanity';
+import { FormField } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
 import { apiVersion } from '@/sanity/env';
 
 type SectionIdCandidate = {

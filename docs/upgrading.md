@@ -188,6 +188,56 @@ Two consequences when you extend the types:
 Use `stegaClean()` (as `<Section>` does for `padding` and `id`) when a branded
 string has to be compared against a literal at runtime.
 
+## Breaking changes hit upgrading to `sanity@7`
+
+### `FormField` moved to a lazy entry point
+
+**Symptom.** `bun run typecheck` fails in the two Studio components that render
+a `FormField`:
+
+```
+src/sanity/components/DestinationField.tsx(16,4): error TS2786: 'FormField' cannot be used as a JSX component.
+  Its type 'Tombstone<"`FormField` moved from `sanity` to `sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy`. ...">' is not a valid JSX element type.
+```
+
+**Cause.** Studio 7 no longer exports `FormField` from `sanity`. The name is
+still there, typed as a `Tombstone`, so the import resolves and only the JSX
+usage fails.
+
+**Fix.** Import it from the new path, in
+[`DestinationField.tsx`](../src/sanity/components/DestinationField.tsx) and
+[`SectionIdInput.tsx`](../src/sanity/components/SectionIdInput.tsx):
+
+```ts
+import { FormField } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy';
+```
+
+The path exists from Studio 6.27, so it works on both majors. Sanity's migration
+guide suggests `props.renderDefault(props)` instead, but `DestinationField`
+exists to drop the collapsible fieldset that `renderDefault` brings back.
+Import from `/lazy` only in code Studio loads on demand, such as an input or
+field component.
+
+### One `@sanity/client`
+
+`next-sanity@13.5.2` lists `@sanity/client@^7.28.0` as a dependency and
+`^7.28.0 || ^8.11.0` as a peer. Sanity 7 and `@sanity/cli` 8 use client 8, so a
+plain install gave `next-sanity` its own nested copy of 7.28. `sanity typegen`
+augments the root `@sanity/client`, so every `sanityFetch` result typed as
+`unknown` and `bun run typecheck` failed far from any file that had changed.
+
+[`package.json`](../package.json) now forces one copy:
+
+```json
+"overrides": {
+	"@sanity/client": "^8.18.0"
+}
+```
+
+Check `find node_modules -path '*@sanity/client/package.json'` after an upgrade:
+it should list a single file. Drop the override once `next-sanity` depends on
+client 8 itself.
+
 ## TypeScript stays on 6.x, deliberately
 
 [`package.json`](../package.json) pins `"typescript": "^6.0.3"`. Do not bump it
@@ -256,6 +306,6 @@ Notes:
 | --- | --- | --- |
 | `typescript` | `^6.0.3` | TS 7 drops the programmatic API the `next` language-service plugin needs. Revisit at 7.1. |
 | `bun` | `1.4.5` (in [`mise.toml`](../mise.toml)) | Reproducible toolchain across machines and CI. |
-| `@biomejs/biome` | `2.6.6`, exact | Formatter output must not change under a patch bump and reformat unrelated files. |
+| `@biomejs/biome` | `2.6.10`, exact | Formatter output must not change under a patch bump and reformat unrelated files. |
 
 Related: [configuration](./configuration.md) · [troubleshooting](./troubleshooting.md)
