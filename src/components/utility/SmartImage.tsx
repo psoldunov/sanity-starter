@@ -133,6 +133,7 @@ export default function SmartImage({
 			sizes={resolveImageSizes(sizes, fill)}
 			quality={quality}
 			preload={preload}
+			fetchPriority={preload ? 'high' : undefined}
 			{...rest}
 		/>
 	);
