@@ -1,4 +1,5 @@
 import { defineDocuments, defineLocations } from 'sanity/presentation';
+import { LINKABLE_DOCUMENTS } from '@/config/linkables';
 import { documentPath } from '@/lib/links';
 
 export const locations = {
@@ -16,30 +17,39 @@ export const locations = {
 			],
 		}),
 	}),
-	post: defineLocations({
-		select: {
-			title: 'title',
-			slug: 'slug',
-		},
-		/**
-		 * No slug, no location. A draft post has no slug until the title generates
-		 * one, and `documentPath` returns the index path for an empty slug, so an
-		 * unguarded location would have that draft claim `/posts` as its own and
-		 * highlight the blog index.
-		 */
-		resolve: (doc) => ({
-			locations: doc?.slug?.current
-				? [{ title: doc.title, href: documentPath('post', doc.slug.current) }]
-				: [],
+
+	...Object.fromEntries(
+		LINKABLE_DOCUMENTS.map(({ type, titleField, slugField }) => {
+			const isSlugObject = slugField.endsWith('.current');
+			return [
+				type,
+				defineLocations({
+					select: {
+						title: titleField,
+						slug: isSlugObject
+							? slugField.slice(0, -'.current'.length)
+							: slugField,
+					},
+					resolve: (doc) => {
+						const slug = isSlugObject ? doc?.slug?.current : doc?.slug;
+						return {
+							locations:
+								typeof slug === 'string' && slug
+									? [{ title: doc?.title, href: documentPath(type, slug) }]
+									: [],
+						};
+					},
+				}),
+			];
 		}),
-	}),
+	),
 };
 
 export const mainDocuments = defineDocuments([
-	{
-		route: '/posts/:slug',
-		filter: `_type == "post" && slug.current == $slug`,
-	},
+	...LINKABLE_DOCUMENTS.map(({ type, basePath, slugField }) => ({
+		route: `${basePath}/:slug`,
+		filter: `_type == ${JSON.stringify(type)} && ${slugField} == $slug`,
+	})),
 	{
 		route: '{:slug(.*)}',
 		filter: `_type == "page" && route.current == $slug`,

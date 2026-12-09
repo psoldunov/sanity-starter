@@ -1,7 +1,17 @@
 import type { MetadataRoute } from 'next';
+import { LINKABLE_DOCUMENTS } from '@/config/linkables';
 import { documentPath } from '@/lib/links';
 import { getSiteUrl } from '@/lib/url';
 import { getIndexablePages, getIndexablePosts } from '@/sanity/lib/fetchers';
+
+/**
+ * Published readers for indexable collections. Register one only when
+ * both the collection index and detail pages are public.
+ */
+const sitemapReaders = new Map<
+	string,
+	() => Promise<readonly { slug: string | null; _updatedAt: string }[]>
+>([['post', getIndexablePosts]]);
 
 /**
  * sitemap.xml.
@@ -13,9 +23,14 @@ import { getIndexablePages, getIndexablePosts } from '@/sanity/lib/fetchers';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const baseUrl = getSiteUrl();
 
-	const [pages, posts] = await Promise.all([
+	const [pages, collections] = await Promise.all([
 		getIndexablePages(),
-		getIndexablePosts(),
+		Promise.all(
+			LINKABLE_DOCUMENTS.flatMap(({ type }) => {
+				const read = sitemapReaders.get(type);
+				return read ? [read().then((items) => ({ type, items }))] : [];
+			}),
+		),
 	]);
 
 	const pageEntries: MetadataRoute.Sitemap = pages.flatMap(
@@ -34,28 +49,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		},
 	);
 
-	const postEntries: MetadataRoute.Sitemap = posts.flatMap(
-		({ slug, _updatedAt }) =>
-			slug
-				? [
-						{
-							url: `${baseUrl}${documentPath('post', slug)}`,
-							lastModified: _updatedAt || new Date(),
-							changeFrequency: 'weekly' as const,
-							priority: 0.8,
-						},
-					]
-				: [],
+	const collectionEntries: MetadataRoute.Sitemap = collections.flatMap(
+		({ type, items }) => [
+			{
+				url: baseUrl + documentPath(type),
+				lastModified: new Date(),
+				changeFrequency: 'daily',
+				priority: 0.9,
+			},
+			...items.flatMap(({ slug, _updatedAt }) =>
+				slug
+					? [
+							{
+								url: baseUrl + documentPath(type, slug),
+								lastModified: _updatedAt || new Date(),
+								changeFrequency: 'weekly' as const,
+								priority: 0.8,
+							},
+						]
+					: [],
+			),
+		],
 	);
 
-	return [
-		{
-			url: `${baseUrl}${documentPath('post')}`,
-			lastModified: new Date(),
-			changeFrequency: 'daily',
-			priority: 0.9,
-		},
-		...pageEntries,
-		...postEntries,
-	];
+	return [...pageEntries, ...collectionEntries];
 }
