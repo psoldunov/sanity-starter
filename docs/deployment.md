@@ -150,3 +150,17 @@ deployment. To host the Studio separately instead, deploy it with
 - [ ] A page with route `/` exists and is published
 
 Related: [configuration](./configuration.md) · [troubleshooting](./troubleshooting.md)
+
+## Check the public origin before launch
+
+A public production deployment can be indexed before a custom domain is
+attached. Check the canonical and /robots.txt on the *.vercel.app alias
+before sharing it. Use Vercel Deployment Protection for a private review
+site. For a public review site that should stay out of search, send
+X-Robots-Tag: noindex from the review host and allow crawlers to read it.
+Check the header on the served response.
+
+When auditing a local production build, set VERCEL_URL to the intended host
+without a scheme before building. With neither Vercel URL variable set,
+the build uses localhost and PORT (3000 by default) in its absolute URLs.
+Rebuild after changing the host and inspect a page canonical and the sitemap.

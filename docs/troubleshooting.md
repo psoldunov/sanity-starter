@@ -279,3 +279,12 @@ individually to find it: `bun run lint`, `bun run typecheck`, `bun test`.
 - [Sanity documentation](https://www.sanity.io/docs)
 - [Next.js documentation](https://nextjs.org/docs)
 - Open an issue on the repository with the command you ran and the full error.
+
+## A 404 is blank with JavaScript disabled
+
+Next.js 16.5.1 can return an empty __next_error__ document when the
+App Router throws notFound() without an enclosing Suspense boundary. The
+404 status and noindex can still be correct, while not-found.tsx first
+appears during hydration. Check the production response with JavaScript
+disabled after upgrading Next.js.
+[Next.js issue #99287](https://github.com/vercel/next.js/issues/99287)
