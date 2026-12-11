@@ -115,7 +115,7 @@ need to force that build.
 ## Other platforms
 
 Nothing here is Vercel-specific except the site URL, which `getSiteUrl()`
-reads from Vercel's variables. Anywhere that runs a Node 22.21+ Next server works:
+reads from Vercel's variables. Anywhere that runs a Node 26 Next server works:
 
 ```bash
 bun install     # runs typegen via postinstall
