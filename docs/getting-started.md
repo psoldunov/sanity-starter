@@ -7,10 +7,14 @@ From nothing to a running site with an editable Studio.
 - **Bun 1.4.2 or newer.** This project is Bun-only — it uses `bun test` as its
   test runner and `bun run` for every script. Do not introduce npm or yarn
   commands. The exact version is pinned in [`mise.toml`](../mise.toml); if you
-  use [mise](https://mise.jdx.dev), `mise install` sets up Bun and Biome for you.
-- **Node.js 22.21 or newer.** Declared in `engines` in
-  [`package.json`](../package.json). Next and the Sanity CLI both need it even
-  though Bun drives the scripts, and Studio 7 needs 22.21.
+  use [mise](https://mise.jdx.dev), `mise install` sets up Bun, Node and Biome
+  for you.
+- **Node.js 26.** Declared as `26.x` in `engines` in
+  [`package.json`](../package.json), which also picks the Node version Vercel
+  builds and runs the site on, whatever the project settings say. Next and the
+  Sanity CLI run on Node even though Bun drives the scripts. Studio 7 itself
+  runs on 22.21 or newer, so an older Node still works locally, but 26 is what
+  production uses.
 - **A Sanity account.** Free at [sanity.io](https://www.sanity.io/).
 
 ## 1. Create a Sanity project

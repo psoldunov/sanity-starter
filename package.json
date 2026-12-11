@@ -4,7 +4,7 @@
 	"private": true,
 	"type": "module",
 	"engines": {
-		"node": ">=22.21"
+		"node": "26.x"
 	},
 	"scripts": {
 		"predev": "bun run typegen",
@@ -26,7 +26,7 @@
 		"sections:gen": "bun scripts/sections-gen.ts",
 		"comments:check": "bun scripts/comments-check.ts",
 		"postinstall": "./scripts/postinstall.sh",
-		"analyze": "bunx react-doctor@0.9.23 . && bunx fallow@3.56.0 audit"
+		"analyze": "bunx react-doctor@0.9.23 . && bunx fallow@3.57.0 audit"
 	},
 	"dependencies": {
 		"@portabletext/markdown": "^2.9.7",
@@ -38,7 +38,7 @@
 		"@sanity/ui": "^4.4.16",
 		"@sanity/webhook": "^4.0.4",
 		"clsx": "^2.1.1",
-		"lucide-react": "^1.89.0",
+		"lucide-react": "^1.90.0",
 		"next": "^16.5.1",
 		"next-sanity": "^13.5.2",
 		"react": "^19.3.1",
@@ -54,11 +54,11 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",
-		"@playwright/test": "^1.65.2",
-		"@sanity/cli": "^8.40.1",
+		"@playwright/test": "^1.66.0",
+		"@sanity/cli": "^8.41.0",
 		"@tailwindcss/postcss": "^4.3.5",
 		"@types/bun": "^1.4.5",
-		"@types/node": "^26.6.11",
+		"@types/node": "^26.6.12",
 		"@types/react": "^19.3.3",
 		"@types/react-dom": "^19.3.0",
 		"oxc-parser": "^0.162.0",
