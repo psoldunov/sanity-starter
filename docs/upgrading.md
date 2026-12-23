@@ -220,13 +220,14 @@ field component.
 
 ### One `@sanity/client`
 
-`next-sanity@13.5.2` lists `@sanity/client@^7.28.0` as a dependency and
-`^7.28.0 || ^8.11.0` as a peer. Sanity 7 and `@sanity/cli` 8 use client 8, so a
-plain install gave `next-sanity` its own nested copy of 7.28. `sanity typegen`
-augments the root `@sanity/client`, so every `sanityFetch` result typed as
-`unknown` and `bun run typecheck` failed far from any file that had changed.
+`sanity typegen` augments the root `@sanity/client`. If a second copy is
+installed, every `sanityFetch` result is typed as `unknown` and
+`bun run typecheck` fails far from any file that changed.
 
-[`package.json`](../package.json) now forces one copy:
+`next-sanity` 13.5 caused this: it depended on client 7, while Sanity 7 and
+`@sanity/cli` 8 use client 8. `next-sanity@13.6.0` moved to client 8, so the
+`overrides` entry that forced one copy is gone from
+[`package.json`](../package.json). A project that stays on 13.5 still needs it:
 
 ```json
 "overrides": {
@@ -235,23 +236,22 @@ augments the root `@sanity/client`, so every `sanityFetch` result typed as
 ```
 
 Check `find node_modules -path '*@sanity/client/package.json'` after an upgrade:
-it should list a single file. Drop the override once `next-sanity` depends on
-client 8 itself.
+it should list a single file.
 
-## TypeScript stays on 6.x, deliberately
+## TypeScript 7 turns off the Next.js editor plugin
 
-[`package.json`](../package.json) pins `"typescript": "^6.0.3"`. Do not bump it
-to 7 yet.
+The `plugins: [{ "name": "next" }]` entry in [`tsconfig.json`](../tsconfig.json)
+loads `typescript/lib/typescript.js`, which TypeScript 7 does not ship. The
+plugin stops loading with no error or warning, and the editor loses Next's own
+checks: Server/Client Component boundary diagnostics, `'use client'` misuse,
+invalid metadata exports.
 
-TypeScript 7 ships no programmatic API. The `plugins: [{ "name": "next" }]`
-language-service plugin in [`tsconfig.json`](../tsconfig.json) depends on that
-API, so under TS 7 it silently stops loading — no error, no warning — and you
-lose Next's editor-side checks: Server/Client Component boundary diagnostics,
-`'use client'` misuse, invalid metadata exports.
+TypeScript 7.1 added a new programmatic API (`typescript/sync` and
+`typescript/async`), but the plugin in `next@16.5.3` does not use it. The entry
+stays in `tsconfig.json` so the checks return once Next supports that API.
 
-This is a decision to revisit at **TypeScript 7.1**, when the programmatic API is
-expected to return. It is not an oversight. `bun run typecheck` (`tsc --noEmit`)
-is unaffected either way; what is at stake is the editor experience.
+`bun run typecheck` and the type check in `next build` run the `tsc` command and
+are unaffected.
 
 ## Dependency policy
 
@@ -304,8 +304,7 @@ Notes:
 
 | Package | Pin | Why |
 | --- | --- | --- |
-| `typescript` | `^6.0.3` | TS 7 drops the programmatic API the `next` language-service plugin needs. Revisit at 7.1. |
-| `bun` | `1.4.5` (in [`mise.toml`](../mise.toml)) | Reproducible toolchain across machines and CI. |
-| `@biomejs/biome` | `2.6.10`, exact | Formatter output must not change under a patch bump and reformat unrelated files. |
+| `bun` | `1.5.0` (in [`mise.toml`](../mise.toml)) | Reproducible toolchain across machines and CI. |
+| `@biomejs/biome` | `2.6.12`, exact | Formatter output must not change under a patch bump and reformat unrelated files. |
 
 Related: [configuration](./configuration.md) · [troubleshooting](./troubleshooting.md)

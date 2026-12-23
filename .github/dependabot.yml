@@ -39,12 +39,6 @@ updates:
           - '@biomejs/biome'
           - 'typescript'
           - '@types/*'
-    ignore:
-      # TypeScript 7 ships no programmatic API, so the `next` language-service
-      # plugin in tsconfig.json stops loading. Revisit at 7.1.
-      # See docs/upgrading.md.
-      - dependency-name: typescript
-        versions: ['7.x']
 
   - package-ecosystem: github-actions
     directory: /

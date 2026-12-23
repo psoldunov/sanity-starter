@@ -32,7 +32,7 @@ templated blog, and generated TypeScript types for every query.
 
 ## Tech stack
 
-Next.js 16 (App Router) · React 19 · TypeScript (strict) · Sanity v6 ·
+Next.js 16 (App Router) · React 19 · TypeScript (strict) · Sanity v7 ·
 Tailwind CSS v4 · Biome · Bun
 
 ## Quick start
