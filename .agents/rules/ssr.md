@@ -38,7 +38,7 @@ data layer rather than a page.
 
    `draftMode()` is the exception that does *not* cost you the route: `src/app/(site)/layout.tsx`
    and `Section` — the wrapper every section renders through — both read it, and CMS pages still
-   build as `●`. Verified against the route table on `next@16.4.5`; re-check it if that changes.
+   build as `●`. Verified against the route table on `next@16.5.3`; re-check it if that changes.
 5. **`SmartImage` and `next/font` only.** No raw `<img>`, no bare `next/image` for a Sanity asset,
    no `<link>` to a font CDN — fonts are declared in `src/fonts/index.ts`. Set `width`/`height` (or
    `fill` plus a sized parent) so nothing shifts, and pass `sizes` on every image that is not
@@ -96,7 +96,7 @@ copies under `/api/markdown/*.md`; `robots.txt` / `sitemap.xml` / `/_not-found` 
 files (`/llms.txt`, `/llms-full.txt`, `/sitemap.md`, `/.well-known/api-catalog`) are `○`; and exactly
 four routes are legitimately `ƒ` — `/admin/[[...index]]`, `/api/draft-mode/enable`,
 `/api/revalidate` (POST webhook), and `/posts`.
-Verified on `next@16.4.5`. The blog index is dynamic because it awaits `searchParams`
+Verified on `next@16.5.3`. The blog index is dynamic because it awaits `searchParams`
 for its `?page=` pagination. Anything else arriving at `ƒ` is a regression until proven otherwise.
 
 A route that reads a search param must **bound** what it accepts. `/posts` parses `?page=` with a
