@@ -1,9 +1,8 @@
 'use client';
 
 import { Card, Flex, Stack, Text } from '@sanity/ui';
-import { Popover } from '@sanity/ui/popover';
+import { Tooltip } from '@sanity/ui/tooltip';
 import { EyeOffIcon } from 'lucide-react';
-import { useState } from 'react';
 import type { PreviewProps } from 'sanity';
 import styled from 'styled-components';
 import { HIDDEN_SECTION_DESCRIPTION } from '@/sanity/constants';
@@ -36,8 +35,6 @@ const IconBorder = styled.span`
  * @returns The section preview row.
  */
 export default function SectionPreview(props: PreviewProps) {
-	const [isHovered, setIsHovered] = useState(false);
-
 	const title = typeof props.title === 'string' ? props.title : undefined;
 	const hidden = props.description === HIDDEN_SECTION_DESCRIPTION;
 
@@ -45,7 +42,7 @@ export default function SectionPreview(props: PreviewProps) {
 		<Card tone={hidden ? 'caution' : 'default'} padding={2}>
 			<Flex gap={2} align='center'>
 				{hidden && (
-					<Popover
+					<Tooltip
 						content={
 							<Text size={1} muted>
 								Hidden section
@@ -53,24 +50,17 @@ export default function SectionPreview(props: PreviewProps) {
 						}
 						animate
 						placement='top'
-						padding={2}
-						open={isHovered}
 					>
 						<IconContainer
-							onMouseEnter={() => setIsHovered(true)}
-							onMouseLeave={() => setIsHovered(false)}
-							onFocus={() => setIsHovered(true)}
-							onBlur={() => setIsHovered(false)}
 							tabIndex={0}
 							aria-label='Hidden section'
 							align='center'
 							justify='center'
-							muted
 						>
 							<EyeOffIcon size={16} aria-hidden />
 							<IconBorder />
 						</IconContainer>
-					</Popover>
+					</Tooltip>
 				)}
 				<Stack gap={2}>
 					{!!title && (

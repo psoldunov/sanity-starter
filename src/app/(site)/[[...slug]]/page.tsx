@@ -19,8 +19,6 @@ import { sanityFetch } from '@/sanity/lib/live';
 import { PAGE_ROUTES_QUERY, REDIRECT_QUERY } from '@/sanity/lib/queries';
 import { getCachedOGImageUrl } from '@/sanity/lib/utils';
 
-export const dynamicParams = true;
-
 export async function generateStaticParams() {
 	const { data } = await sanityFetch({
 		query: PAGE_ROUTES_QUERY,
@@ -122,7 +120,11 @@ async function PageJsonLd({ slug }: { slug: string }) {
 				siteUrl,
 				path: slug,
 				name:
-					slug === '/' ? siteName : page.title || page.metaTitle || siteName,
+					slug === '/'
+						? siteName
+						: stripSiteTitleSuffix(page.title, siteName) ||
+							stripSiteTitleSuffix(page.metaTitle, siteName) ||
+							siteName,
 				description: page.metaDescription || settings.siteDescription,
 				imageUrl: ogImage
 					? `${siteUrl}${getCachedOGImageUrl(ogImage)}`

@@ -5,23 +5,11 @@ import { DYNAMIC_SECTION_TYPES } from '@/sections/dynamic.generated';
  *
  * Next hands `[]` for the index route under some configurations.
  *
- * @param slug - The slug parameter (undefined, string, or string array).
+ * @param slug - The catch-all segments, or undefined.
  * @returns Normalized slug path starting with '/'.
  */
-export function normalizeSlug(slug?: string | string[]): string {
-	if (!slug) {
-		return '/';
-	}
-
-	if (typeof slug === 'string') {
-		return slug.startsWith('/') ? slug : `/${slug}`;
-	}
-
-	if (slug.length === 0) {
-		return '/';
-	}
-
-	return `/${slug.join('/')}`;
+export function normalizeSlug(slug?: string[]): string {
+	return `/${slug?.join('/') ?? ''}`;
 }
 
 /**

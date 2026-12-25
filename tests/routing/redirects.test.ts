@@ -58,6 +58,21 @@ describe('appendPreservedSlug', () => {
 		);
 	});
 
+	test('the path goes before a destination hash or query', () => {
+		expect(appendPreservedSlug('/projects#list', '/work', '/work/kast')).toBe(
+			'/projects/kast#list',
+		);
+		expect(appendPreservedSlug('/search/?tab=a', '/work', '/work/kast')).toBe(
+			'/search/kast?tab=a',
+		);
+		// SECURITY: a root destination with a query must still not spell `//host`
+		// once the remainder is inserted ahead of the query. The result feeds
+		// `redirect()` in `src/app/(site)/[[...slug]]/page.tsx`.
+		expect(appendPreservedSlug('/?tab=a', '/work', '/work//evil.com')).toBe(
+			undefined,
+		);
+	});
+
 	test('a root destination keeps the result single-slashed', () => {
 		// SECURITY: `/` + `/evil.com` spells `//evil.com`, which a browser reads as
 		// a protocol-relative URL to another origin. The result feeds Next's

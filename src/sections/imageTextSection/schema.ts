@@ -1,5 +1,4 @@
 import { ImageIcon } from 'lucide-react';
-import { normalizeLineBreaks } from '@/sanity/lib/utils';
 import defineImage from '@/sanity/schema/constructors/defineImage';
 import defineSection from '@/sanity/schema/constructors/defineSection';
 
@@ -32,9 +31,15 @@ const imageTextSection = defineSection({
 			paragraph: 'paragraph',
 			image: 'image',
 		},
+		/**
+		 * Builds the section's row in the Studio.
+		 *
+		 * @param selection - The fields `select` reads.
+		 * @returns The heading, paragraph and image.
+		 */
 		prepare({ heading, paragraph, image }) {
 			return {
-				title: heading ? normalizeLineBreaks(heading) : undefined,
+				title: heading,
 				subtitle: paragraph || undefined,
 				media: image,
 			};

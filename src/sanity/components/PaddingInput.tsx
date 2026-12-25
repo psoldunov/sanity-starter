@@ -1,7 +1,6 @@
 'use client';
 
-import { Button, Flex, Label, Stack, Text } from '@sanity/ui';
-import { useCallback, useMemo } from 'react';
+import { Button, Flex, Label, Stack } from '@sanity/ui';
 import { type StringInputProps, set } from 'sanity';
 
 type ListOption = { title: string; value: string };
@@ -14,6 +13,12 @@ type PaddingStringInputProps = StringInputProps & {
 	};
 };
 
+/**
+ * Studio input showing a padding option list as a row of toggle buttons.
+ *
+ * @param props - Sanity's string input props; `options.list` supplies the buttons.
+ * @returns The button row.
+ */
 export default function PaddingInput(props: PaddingStringInputProps) {
 	const {
 		value,
@@ -21,43 +26,27 @@ export default function PaddingInput(props: PaddingStringInputProps) {
 		schemaType: { options },
 	} = props;
 
-	const list = useMemo(
-		() => (Array.isArray(options?.list) ? (options.list as ListOption[]) : []),
-		[options?.list],
-	);
-
-	const handleClick = useCallback(
-		(event: React.MouseEvent<HTMLButtonElement>) => {
-			const nextValue = event.currentTarget.value;
-			onChange(set(nextValue));
-		},
-		[onChange],
-	);
+	const list = Array.isArray(options?.list)
+		? (options.list as ListOption[])
+		: [];
 
 	return (
 		<Stack gap={2}>
-			{list.length === 0 ? (
-				<Text size={1} muted>
-					No padding options configured.
-				</Text>
-			) : (
-				<Flex gap={2} wrap='wrap'>
-					{list.map((option) => (
-						<Button
-							key={option.value}
-							value={option.value}
-							mode={value === option.value ? 'default' : 'ghost'}
-							tone={value === option.value ? 'primary' : 'default'}
-							onClick={handleClick}
-							padding={3}
-						>
-							<Stack>
-								<Label align='center'>{option.title}</Label>
-							</Stack>
-						</Button>
-					))}
-				</Flex>
-			)}
+			<Flex gap={2} wrap='wrap'>
+				{list.map((option) => (
+					<Button
+						key={option.value}
+						mode={value === option.value ? 'default' : 'ghost'}
+						tone={value === option.value ? 'primary' : 'default'}
+						onClick={() => onChange(set(option.value))}
+						padding={3}
+					>
+						<Stack>
+							<Label align='center'>{option.title}</Label>
+						</Stack>
+					</Button>
+				))}
+			</Flex>
 		</Stack>
 	);
 }

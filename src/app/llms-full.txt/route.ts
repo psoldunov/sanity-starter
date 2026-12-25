@@ -1,3 +1,4 @@
+import { DEFAULT_SITE_NAME } from '@/config';
 import { pageToMarkdown, postToMarkdown } from '@/lib/markdown/document';
 import {
 	blogIndexMarkdown,
@@ -51,6 +52,7 @@ export async function GET() {
 
 	const context = {
 		siteUrl: getSiteUrl(),
+		siteName: settings?.siteName || DEFAULT_SITE_NAME,
 		siteDescription: settings?.siteDescription,
 	};
 	const listedPosts = posts.filter(({ llmsListing }) => isListed(llmsListing));

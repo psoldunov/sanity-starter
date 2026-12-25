@@ -1,21 +1,24 @@
 import type { Metadata } from 'next';
-import { preloadModule } from 'react-dom';
-
-const bridgeScript = 'https://core.sanity-cdn.com/bridge.js';
+import { metadata as studioMetadata } from 'next-sanity/studio';
 
 export const metadata: Metadata = {
+	...studioMetadata,
 	title: 'Sanity Dashboard',
 };
 
+/**
+ * Root layout of the Studio, which shares nothing with the site's.
+ *
+ * @param props.children - The Studio page.
+ * @returns The document shell.
+ */
 export default function RootLayout({
 	children,
 }: {
 	children: React.ReactNode;
 }) {
-	preloadModule(bridgeScript, { as: 'script' });
 	return (
 		<html lang='en'>
-			<script src={bridgeScript} async type='module' />
 			<body style={{ margin: '0' }}>{children}</body>
 		</html>
 	);

@@ -54,8 +54,9 @@ src/app/(site)/posts/
 
 ### Article — `src/app/(site)/posts/[slug]/page.tsx`
 
-- `generateStaticParams` from `POST_SLUGS_QUERY`, with `dynamicParams = true`
-  so a post published after the build still renders on first request.
+- `generateStaticParams` from `POST_SLUGS_QUERY`. `dynamicParams` stays at
+  Next's default, `true`, so a post published after the build still renders on
+  first request.
 - `generateMetadata` reads `getPostForMetadata(slug)` and
   `getSettingsForMetadata()` together via `Promise.all`. Both are
   `React.cache()`-wrapped, so the article body's own `getPost(slug)` does not

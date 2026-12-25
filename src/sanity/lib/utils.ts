@@ -4,6 +4,7 @@ import {
 	type SanityImageSource,
 } from '@sanity/asset-utils';
 import { createImageUrlBuilder } from '@sanity/image-url';
+import { dataset, projectId } from '@/sanity/env';
 import { client as sanityClient } from '@/sanity/lib/client';
 import type {
 	SanityFileAssetReference,
@@ -52,10 +53,7 @@ export type FileInput =
  * @returns The file asset object containing URL and metadata
  */
 export function getSanityFileUrl(sanityFile: FileInput) {
-	return getFileAsset(sanityFile as SanityFileSource, {
-		projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
-		dataset: process.env.NEXT_PUBLIC_SANITY_DATASET,
-	});
+	return getFileAsset(sanityFile as SanityFileSource, { projectId, dataset });
 }
 
 /**
@@ -84,13 +82,4 @@ export function getCachedOGImageUrl(image: ImageInput): string {
 
 	const encodedImageUrl = encodeURIComponent(sanityImageUrl);
 	return `/_next/image?url=${encodedImageUrl}&w=1200&q=85`;
-}
-
-/**
- * Normalizes line breaks in a string — converts HTML `&zwnj;` entities and escaped `\n` to real newlines.
- * @param input - The input string to process
- * @returns The string with normalized line breaks
- */
-export function normalizeLineBreaks(input: string): string {
-	return input.replace(/&zwnj;/g, '\n').replace(/\\n/g, '\n');
 }

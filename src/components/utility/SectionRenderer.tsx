@@ -2,8 +2,6 @@ import type { ElementType } from 'react';
 import { SECTION_COMPONENTS } from '@/sections/components.generated';
 import type { SectionData } from '@/types';
 
-export type { SectionData };
-
 /**
  * Renders one page-builder section by looking its `_type` up in the registry.
  *

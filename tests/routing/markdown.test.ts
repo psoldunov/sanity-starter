@@ -55,7 +55,7 @@ describe('llms.txt listing', () => {
 					llmsListing: 'listed',
 				},
 			],
-			{ siteUrl: 'https://example.com' },
+			{ siteUrl: 'https://example.com', siteName: 'Acme' },
 		);
 		const urls = Object.fromEntries(
 			groups.map((group) => [group.title, group.entries.map((e) => e.url)]),
@@ -67,5 +67,34 @@ describe('llms.txt listing', () => {
 			Optional: ['https://example.com/faq.md'],
 		});
 		expect(groups[1]?.entries[0]?.description).toBe('Says hi.');
+	});
+
+	test('names a document titled only by the site name, never by its path', () => {
+		const groups = indexGroups(
+			[
+				{
+					...summary,
+					title: 'Acme',
+					metaTitle: 'Acme | Acme',
+					route: '/',
+					llmsSummary: null,
+					llmsListing: null,
+				},
+				{
+					...summary,
+					title: null,
+					route: '/untitled',
+					llmsSummary: null,
+					llmsListing: null,
+				},
+			],
+			[],
+			{ siteUrl: 'https://example.com', siteName: 'Acme' },
+		);
+
+		expect(groups[0]?.entries.map((e) => e.title).slice(0, 2)).toEqual([
+			'Acme',
+			'/untitled',
+		]);
 	});
 });

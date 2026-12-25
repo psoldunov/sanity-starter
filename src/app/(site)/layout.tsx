@@ -16,8 +16,6 @@ import { SanityLive } from '@/sanity/lib/live';
 import { getCachedOGImageUrl } from '@/sanity/lib/utils';
 
 export const viewport: Viewport = {
-	width: 'device-width',
-	initialScale: 1,
 	colorScheme: 'light dark',
 };
 
@@ -88,6 +86,8 @@ export default async function RootLayout({
 		draftMode(),
 	]);
 
+	const siteName = settings?.siteName || DEFAULT_SITE_NAME;
+
 	return (
 		<html
 			lang={SITE_LOCALE.language}
@@ -104,10 +104,10 @@ export default async function RootLayout({
 				<Header
 					menu={settings?.headerMenu}
 					logo={settings?.logo}
-					siteName={settings?.siteName}
+					siteName={siteName}
 				/>
 				<div className='flex-1'>{children}</div>
-				<Footer nav={settings?.footerNav} siteName={settings?.siteName} />
+				<Footer nav={settings?.footerNav} siteName={siteName} />
 				<SiteJsonLd />
 				<SanityLive />
 				{isDraft && (

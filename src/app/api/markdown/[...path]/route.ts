@@ -1,3 +1,4 @@
+import { DEFAULT_SITE_NAME } from '@/config';
 import { STATIC_ROUTES } from '@/config/linkables';
 import { API_CATALOG_LINK } from '@/config/llm';
 import { documentPath } from '@/lib/links';
@@ -119,6 +120,7 @@ async function postMarkdown(slug: string): Promise<Response> {
 	return documentResponse(
 		postToMarkdown(post, {
 			siteUrl: getSiteUrl(),
+			siteName: settings?.siteName || DEFAULT_SITE_NAME,
 			siteDescription: settings?.siteDescription,
 		}),
 		documentPath('post', slug),
@@ -164,6 +166,7 @@ export async function GET(
 	return documentResponse(
 		pageToMarkdown(page, {
 			siteUrl: getSiteUrl(),
+			siteName: settings?.siteName || DEFAULT_SITE_NAME,
 			siteDescription: settings?.siteDescription,
 		}),
 		htmlPath,

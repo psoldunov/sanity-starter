@@ -51,11 +51,7 @@ export function getProtectedRouteError(route: string | undefined): string {
 		matchesRoutePattern(route ?? '', pattern),
 	);
 
-	if (conflict) {
-		return `Route "${route}" is reserved by the application (${conflict}). Choose a different route.`;
-	}
-
-	return 'This route conflicts with a protected path';
+	return `Route "${route}" is reserved by the application (${conflict}). Choose a different route.`;
 }
 
 /**

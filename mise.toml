@@ -13,7 +13,7 @@ run = "bun run build"
 run = "bun start"
 
 [tasks.lint]
-run = "biome check"
+run = "bun run lint"
 
 [tasks.test]
 run = "bun test"

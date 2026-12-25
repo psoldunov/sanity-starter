@@ -1,3 +1,4 @@
+import { DEFAULT_SITE_NAME } from '@/config';
 import { indexGroups, llmsTxt } from '@/lib/markdown/indexFiles';
 import { llmResponse } from '@/lib/markdown/response';
 import { getSiteUrl } from '@/lib/url';
@@ -13,9 +14,6 @@ import {
  */
 export const dynamic = 'force-static';
 
-/** Used when the settings singleton has no site name yet. */
-const FALLBACK_SITE_NAME = 'Site';
-
 /**
  * Builds `/llms.txt` from the published settings and indexable documents.
  *
@@ -28,11 +26,13 @@ export async function GET() {
 		getPublishedSettings(),
 	]);
 
+	const siteName = settings?.siteName || DEFAULT_SITE_NAME;
 	const body = llmsTxt({
-		siteName: settings?.siteName || FALLBACK_SITE_NAME,
+		siteName,
 		summary: settings?.siteDescription,
 		groups: indexGroups(pages, posts, {
 			siteUrl: getSiteUrl(),
+			siteName,
 			siteDescription: settings?.siteDescription,
 		}),
 	});

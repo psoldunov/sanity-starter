@@ -1,4 +1,4 @@
-import type { Slug, ValidationContext } from 'sanity';
+import { getPublishedId, type Slug, type ValidationContext } from 'sanity';
 import { canEverMatch, normalizeMatchType } from '@/lib/redirects';
 import { validateRouteString } from '@/lib/routes';
 import { apiVersion } from '@/sanity/env';
@@ -43,8 +43,9 @@ export function validatePageRoute(value: Slug | undefined): string | true {
  * serves published documents from cache and so would miss a draft redirect an
  * editor is about to publish, or answer from a stale edge copy.
  *
- * The duplicate query excludes both id forms: editing a draft must not collide
- * with its own published version. Its `matchType` test is `normalizeMatchType`
+ * The duplicate query excludes the published and draft ids, both derived from
+ * whichever id is being edited (published, `drafts.` or `versions.<release>.`):
+ * a document must not collide with itself. Its `matchType` test is `normalizeMatchType`
  * spelled in GROQ, and the spelling matters: every value that is not the
  * literal `prefix` (missing, empty, or anything written straight to the API) is
  * an exact rule at request time, so it has to count as one here. `matchType ==
@@ -70,7 +71,7 @@ export async function validateRedirectRoute(
 	}
 
 	const documentId = context.document?._id || '';
-	const publishedId = documentId.replace(/^drafts\./, '');
+	const publishedId = getPublishedId(documentId);
 	const matchType = normalizeMatchType(
 		(context.document as { matchType?: string } | undefined)?.matchType,
 	);
@@ -86,8 +87,8 @@ export async function validateRedirectRoute(
 	const [existingPageId, duplicateRedirectId] = await Promise.all([
 		matchType === 'exact'
 			? client.fetch<string | null>(
-					`*[_type == "page" && route.current == $slug && _id != $currentId][0]._id`,
-					{ slug: value.current, currentId: documentId },
+					`*[_type == "page" && route.current == $slug][0]._id`,
+					{ slug: value.current },
 				)
 			: null,
 		client.fetch<string | null>(

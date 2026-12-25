@@ -34,22 +34,21 @@ jobs:
           # actions/checkout takes by default is not enough history.
           fetch-depth: 0
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.5.0'
 
       - name: Install dependencies
-        # Nothing in this job reads the generated Sanity types.
+        # Nothing in this job reads the generated Sanity types. postinstall still
+        # writes the gitignored section registries the tests and fallow read, and
+        # fails on a broken section folder, with no credentials needed.
         env:
           SKIP_SANITY_TYPEGEN: '1'
         run: bun install --frozen-lockfile
-
-      # The section registries are gitignored, and the tests and fallow below
-      # read them. postinstall writes them already; this step says so out loud
-      # and fails loudly on a broken section folder. No credentials needed, so it
-      # runs on a fork's PR too. The build job gets them from `bun run typegen`.
-      - name: Generate section registries
-        run: bun run sections:gen
 
       - name: Lint
         run: bun run lint
@@ -144,6 +143,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
 
       - uses: oven-sh/setup-bun@v2
         with:

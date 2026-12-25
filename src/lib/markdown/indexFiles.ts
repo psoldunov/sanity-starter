@@ -58,6 +58,7 @@ export function isListed(listing: Listing): boolean {
  * @param pages - The indexable pages.
  * @param posts - The indexable posts.
  * @param options.siteUrl - The site origin, without a trailing slash.
+ * @param options.siteName - The site name, which is cut from entry titles.
  * @param options.siteDescription - The fallback for a document with none of its own.
  * @returns The groups, empty ones included.
  */
@@ -66,11 +67,12 @@ export function indexGroups(
 	posts: IndexablePost[],
 	{
 		siteUrl,
+		siteName,
 		siteDescription,
-	}: { siteUrl: string; siteDescription?: string | null },
+	}: { siteUrl: string; siteName: string; siteDescription?: string | null },
 ): IndexGroup[] {
 	const entry = (document: DocumentSummary, path: string) => ({
-		title: documentTitle(document, path),
+		title: documentTitle(document, path, siteName),
 		url: `${siteUrl}${htmlPathToMarkdownPath(path)}`,
 		description: documentDescription(document, siteDescription),
 	});

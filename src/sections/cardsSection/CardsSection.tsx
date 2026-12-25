@@ -29,15 +29,13 @@ export default function CardsSection(props: SectionProps<'cardsSection'>) {
 							key={card._key}
 							className='flex flex-col rounded-theme border border-border bg-surface p-6'
 						>
-							{!!card.image && (
-								<SmartImage
-									image={card.image}
-									width={64}
-									height={64}
-									sizes='64px'
-									className='mb-4 h-16 w-16 rounded-theme object-cover'
-								/>
-							)}
+							<SmartImage
+								image={card.image}
+								width={64}
+								height={64}
+								sizes='64px'
+								className='mb-4 h-16 w-16 rounded-theme object-cover'
+							/>
 							{!!card.heading && (
 								<h3 className='mb-2 text-lg font-semibold text-foreground'>
 									{card.heading}

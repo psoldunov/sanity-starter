@@ -20,7 +20,7 @@ src/app/
 │       ├── page.tsx             blog index
 │       └── [slug]/page.tsx      article
 ├── (studio)/
-│   ├── layout.tsx               minimal html/body + Sanity bridge script
+│   ├── layout.tsx               minimal html/body
 │   └── admin/[[...index]]/page.tsx   embedded Studio ('use client')
 ├── api/draft-mode/enable/route.ts
 ├── api/markdown/[...path]/route.ts   every page and post as markdown (docs/llm.md)

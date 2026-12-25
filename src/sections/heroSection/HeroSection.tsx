@@ -36,14 +36,12 @@ export default function HeroSection(
 							</p>
 						)}
 					</div>
-					{!!image && (
-						<SmartImage
-							image={image}
-							preload={isFirstSection}
-							sizes='(min-width: 768px) 50vw, 100vw'
-							className='h-auto w-full rounded-theme'
-						/>
-					)}
+					<SmartImage
+						image={image}
+						preload={isFirstSection}
+						sizes='(min-width: 768px) 50vw, 100vw'
+						className='h-auto w-full rounded-theme'
+					/>
 				</div>
 			</Container>
 		</Section>

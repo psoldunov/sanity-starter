@@ -5,21 +5,6 @@ import { PADDING_CONFIG } from '@/config';
 import { cn } from '@/lib/utils';
 import type { PaddingSize, SectionBaseProps } from '@/types';
 
-const PADDING_CLASSES: Record<'top' | 'bottom', Record<PaddingSize, string>> = {
-	top: Object.fromEntries(
-		Object.entries(PADDING_CONFIG).map(([size, config]) => [
-			size,
-			config.classes.top,
-		]),
-	) as Record<PaddingSize, string>,
-	bottom: Object.fromEntries(
-		Object.entries(PADDING_CONFIG).map(([size, config]) => [
-			size,
-			config.classes.bottom,
-		]),
-	) as Record<PaddingSize, string>,
-};
-
 /**
  * Wrapper every section renders through. Applies the configured padding, exposes
  * the section anchor id, and honours the `hidden` flag.
@@ -53,8 +38,8 @@ export default async function Section({
 			data-hidden={props.hidden || undefined}
 			id={id ?? undefined}
 			className={cn(
-				PADDING_CLASSES.top[topPadding],
-				PADDING_CLASSES.bottom[bottomPadding],
+				PADDING_CONFIG[topPadding]?.classes?.top,
+				PADDING_CONFIG[bottomPadding]?.classes?.bottom,
 				props.hidden && 'opacity-40 outline-2 outline-amber-500 outline-dashed',
 				className,
 			)}

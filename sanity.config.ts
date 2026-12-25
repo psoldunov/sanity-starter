@@ -1,9 +1,12 @@
 import { orderableDocumentListDeskItem } from '@sanity/orderable-document-list';
 import { FilesIcon, NewspaperIcon, Settings, ShuffleIcon } from 'lucide-react';
-import type { ComponentType } from 'react';
-import { defineConfig, type SchemaTypeDefinition } from 'sanity';
+import {
+	type AssetSourceResolver,
+	defineConfig,
+	type SchemaTypeDefinition,
+} from 'sanity';
 import { presentationTool } from 'sanity/presentation';
-import { type StructureBuilder, structureTool } from 'sanity/structure';
+import { structureTool } from 'sanity/structure';
 import { media, mediaAssetSource } from 'sanity-plugin-media';
 import { apiVersion, dataset, projectId } from '@/sanity/env';
 import { locations, mainDocuments } from '@/sanity/lib/resolve';
@@ -37,27 +40,13 @@ const readOnlyBlockedActions = new Set<string>([
 	'restore',
 ]);
 
-const singletonListItem = ({
-	S,
-	schemaType,
-	title,
-	icon,
-}: {
-	S: StructureBuilder;
-	schemaType: string;
-	title?: string;
-	icon?: ComponentType;
-}) =>
-	S.listItem()
-		.title(title || schemaType)
-		.id(schemaType)
-		.icon(icon || undefined)
-		.child(
-			S.document()
-				.title(title || schemaType)
-				.schemaType(schemaType)
-				.id(schemaType),
-		);
+/** Image and file fields offer the media library as their only asset source. */
+const mediaOnlyPicker: { assetSources: AssetSourceResolver } = {
+	assetSources: (previousAssetSources) =>
+		previousAssetSources.filter(
+			(assetSource) => assetSource === mediaAssetSource,
+		),
+};
 
 export default defineConfig({
 	name: 'default',
@@ -82,12 +71,16 @@ export default defineConfig({
 				return S.list()
 					.title('Sanity Dashboard')
 					.items([
-						singletonListItem({
-							S,
-							schemaType: 'settings',
-							title: 'Settings',
-							icon: Settings,
-						}),
+						S.listItem()
+							.title('Settings')
+							.id('settings')
+							.icon(Settings)
+							.child(
+								S.document()
+									.title('Settings')
+									.schemaType('settings')
+									.id('settings'),
+							),
 						S.divider(),
 						orderableDocumentListDeskItem({
 							title: 'Pages',
@@ -133,20 +126,8 @@ export default defineConfig({
 	],
 
 	form: {
-		image: {
-			assetSources: (previousAssetSources) => {
-				return previousAssetSources.filter(
-					(assetSource) => assetSource === mediaAssetSource,
-				);
-			},
-		},
-		file: {
-			assetSources: (previousAssetSources) => {
-				return previousAssetSources.filter(
-					(assetSource) => assetSource === mediaAssetSource,
-				);
-			},
-		},
+		image: mediaOnlyPicker,
+		file: mediaOnlyPicker,
 	},
 
 	schema: {
