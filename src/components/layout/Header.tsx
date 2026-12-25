@@ -7,7 +7,7 @@ import type { NavLinkItem, SiteSettings } from '@/types';
 type HeaderProps = {
 	menu?: NavLinkItem[] | null;
 	logo?: SiteSettings['logo'];
-	siteName?: string | null;
+	siteName: string;
 };
 
 /**
@@ -27,7 +27,6 @@ type HeaderProps = {
  */
 export default function Header({ menu, logo, siteName }: HeaderProps) {
 	const links = menu ?? [];
-	const brand = siteName || 'Home';
 
 	return (
 		<header className='sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-sm'>
@@ -48,11 +47,11 @@ export default function Header({ menu, logo, siteName }: HeaderProps) {
 								image={logo}
 								height={32}
 								sizes='160px'
-								alt={brand}
+								alt={siteName}
 								className='h-8 w-auto'
 							/>
 						) : (
-							brand
+							siteName
 						)}
 					</NavLink>
 

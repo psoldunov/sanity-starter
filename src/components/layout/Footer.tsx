@@ -4,7 +4,7 @@ import type { FooterNavColumn } from '@/types';
 
 type FooterProps = {
 	nav?: FooterNavColumn[] | null;
-	siteName?: string | null;
+	siteName: string;
 };
 
 /**
@@ -62,8 +62,7 @@ export default function Footer({ nav, siteName }: FooterProps) {
 					)}
 					<div className='mt-8 border-t border-border pt-8 text-center text-sm text-muted'>
 						<p>
-							&copy; {new Date().getFullYear()} {siteName || 'Company Name'}.
-							All rights reserved.
+							&copy; {new Date().getFullYear()} {siteName}. All rights reserved.
 						</p>
 					</div>
 				</div>
