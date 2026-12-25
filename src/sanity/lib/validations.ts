@@ -86,8 +86,8 @@ export async function validateRedirectRoute(
 	const [existingPageId, duplicateRedirectId] = await Promise.all([
 		matchType === 'exact'
 			? client.fetch<string | null>(
-					`*[_type == "page" && route.current == $slug && _id != $currentId][0]._id`,
-					{ slug: value.current, currentId: documentId },
+					`*[_type == "page" && route.current == $slug][0]._id`,
+					{ slug: value.current },
 				)
 			: null,
 		client.fetch<string | null>(

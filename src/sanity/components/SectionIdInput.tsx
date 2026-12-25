@@ -14,8 +14,6 @@ import { apiVersion } from '@/sanity/env';
 
 type SectionIdCandidate = {
 	id?: unknown;
-	_type?: unknown;
-	_key?: unknown;
 };
 
 function extractSectionIds(sections: SectionIdCandidate[]): string[] {
@@ -103,10 +101,9 @@ export default function SectionIdInput(props: StringInputProps) {
 
 		const subscription = documentStore
 			.listenQuery(
-				`*[_id in [$pageId, "drafts." + $pageId]]
-					| order(_id desc)[0]{
+				`*[_id in [$pageId, "drafts." + $pageId]][0]{
 						_type,
-						sections[]{ id, _type, _key }
+						sections[]{ id }
 					}`,
 				{ pageId: currentPageRef },
 				{ perspective: 'drafts', apiVersion },

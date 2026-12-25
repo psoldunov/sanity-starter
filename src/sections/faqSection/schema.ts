@@ -1,5 +1,4 @@
 import { CircleHelpIcon } from 'lucide-react';
-import { normalizeLineBreaks } from '@/sanity/lib/utils';
 import defineSection from '@/sanity/schema/constructors/defineSection';
 
 /**
@@ -65,7 +64,7 @@ const faqSection = defineSection({
 		prepare({ heading, items }) {
 			const count = Array.isArray(items) ? items.length : 0;
 			return {
-				title: heading ? normalizeLineBreaks(heading) : undefined,
+				title: heading,
 				subtitle: `${count} ${count === 1 ? 'question' : 'questions'}`,
 			};
 		},

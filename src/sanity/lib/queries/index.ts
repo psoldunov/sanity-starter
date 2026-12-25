@@ -53,7 +53,6 @@ export const PAGE_ROUTES_QUERY = defineQuery(
  */
 export const PAGE_QUERY =
 	defineQuery(`*[_type == "page" && route.current == $slug][0]{
-  _id,
   _updatedAt,
   title,
   "route": route.current,
@@ -150,7 +149,6 @@ export const POSTS_COUNT_QUERY = defineQuery(
 /** A single post with its body, for the article template and its markdown. */
 export const POST_QUERY =
 	defineQuery(`*[_type == "post" && slug.current == $slug][0]{
-  _id,
   _updatedAt,
   title,
   "slug": slug.current,

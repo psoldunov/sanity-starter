@@ -1,5 +1,4 @@
 import { MonitorIcon } from 'lucide-react';
-import { normalizeLineBreaks } from '@/sanity/lib/utils';
 import defineImage from '@/sanity/schema/constructors/defineImage';
 import defineSection from '@/sanity/schema/constructors/defineSection';
 
@@ -34,7 +33,7 @@ const heroSection = defineSection({
 		},
 		prepare({ heading, paragraph, media }) {
 			return {
-				title: heading ? normalizeLineBreaks(heading) : undefined,
+				title: heading,
 				subtitle: paragraph ? paragraph : undefined,
 				media: media,
 			};

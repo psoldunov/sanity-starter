@@ -1,5 +1,4 @@
 import { GridIcon } from 'lucide-react';
-import { normalizeLineBreaks } from '@/sanity/lib/utils';
 import defineImage from '@/sanity/schema/constructors/defineImage';
 import defineSection from '@/sanity/schema/constructors/defineSection';
 
@@ -53,7 +52,7 @@ const cardsSection = defineSection({
 		},
 		prepare({ heading, cards }) {
 			return {
-				title: heading ? normalizeLineBreaks(heading) : undefined,
+				title: heading,
 				subtitle: cards ? `${cards.length} cards` : undefined,
 			};
 		},
