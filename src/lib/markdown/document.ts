@@ -40,10 +40,11 @@ export type DocumentMarkdownContext = MarkdownContext & {
 
 /**
  * A document's title as an index lists it: its meta title, else its title,
- * each without a trailing site name.
+ * each without a trailing site name. A title that is only the site name stays
+ * the site name.
  *
  * @param document - The page or post.
- * @param fallback - Used when both are empty, e.g. the route.
+ * @param fallback - Used when the document has no title at all, e.g. the route.
  * @param siteName - The site name to cut from either title.
  * @returns The title.
  */
@@ -55,7 +56,9 @@ export function documentTitle(
 	return inline(
 		stripSiteTitleSuffix(document.metaTitle, siteName) ||
 			stripSiteTitleSuffix(document.title, siteName) ||
-			fallback,
+			(document.metaTitle?.trim() || document.title?.trim()
+				? siteName
+				: fallback),
 	);
 }
 

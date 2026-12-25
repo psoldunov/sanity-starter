@@ -68,4 +68,33 @@ describe('llms.txt listing', () => {
 		});
 		expect(groups[1]?.entries[0]?.description).toBe('Says hi.');
 	});
+
+	test('names a document titled only by the site name, never by its path', () => {
+		const groups = indexGroups(
+			[
+				{
+					...summary,
+					title: 'Acme',
+					metaTitle: 'Acme | Acme',
+					route: '/',
+					llmsSummary: null,
+					llmsListing: null,
+				},
+				{
+					...summary,
+					title: null,
+					route: '/untitled',
+					llmsSummary: null,
+					llmsListing: null,
+				},
+			],
+			[],
+			{ siteUrl: 'https://example.com', siteName: 'Acme' },
+		);
+
+		expect(groups[0]?.entries.map((e) => e.title).slice(0, 2)).toEqual([
+			'Acme',
+			'/untitled',
+		]);
+	});
 });
