@@ -6,7 +6,8 @@ import { documentPath } from '@/lib/links';
  * Where Presentation shows each document: a page at its route, and every
  * `LINKABLE_DOCUMENTS` type at its public URL.
  *
- * A linkable document without a slug gets no location. A draft has no slug
+ * A page without a route and a linkable document without a slug get no
+ * location. A draft has no slug
  * until the title generates one, and `documentPath` returns the index path for
  * an empty slug, so an unguarded location would have that draft claim the
  * index (`/posts`) as its own and highlight it.
@@ -17,14 +18,10 @@ export const locations = {
 			title: 'title',
 			route: 'route',
 		},
-		resolve: (doc) => ({
-			locations: [
-				{
-					title: doc?.title,
-					href: doc?.route?.current,
-				},
-			],
-		}),
+		resolve: (doc) => {
+			const href = doc?.route?.current;
+			return { locations: href ? [{ title: doc?.title, href }] : [] };
+		},
 	}),
 
 	...Object.fromEntries(
