@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { LINKABLE_DOCUMENTS } from '@/config/linkables';
 import { documentPath } from '@/lib/links';
-import { getSiteUrl } from '@/lib/url';
+import { getSiteUrl, toAbsoluteUrl } from '@/lib/url';
 import { getIndexablePages, getIndexablePosts } from '@/sanity/lib/fetchers';
 
 /**
@@ -40,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
 			return [
 				{
-					url: isHome ? baseUrl : `${baseUrl}${route}`,
+					url: toAbsoluteUrl(baseUrl, route),
 					lastModified: _updatedAt || new Date(),
 					changeFrequency: isHome ? ('daily' as const) : ('weekly' as const),
 					priority: isHome ? 1 : 0.9,

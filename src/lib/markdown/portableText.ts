@@ -1,6 +1,7 @@
 import { portableTextToMarkdown } from '@portabletext/markdown';
-import { isDereferencedAsset, resolveAltText } from '@/lib/image';
-import { image, linkTarget } from '@/lib/markdown/format';
+import { isDereferencedAsset } from '@/lib/image';
+import { blocks, linkTarget } from '@/lib/markdown/format';
+import { sectionImage } from '@/lib/markdown/image';
 import { absoluteUrl } from '@/lib/markdown/links';
 import type { PublishedPost } from '@/types';
 
@@ -80,17 +81,10 @@ export function postBodyToMarkdown(
 	return portableTextToMarkdown(value, {
 		types: {
 			contentImage: ({ value: field }: { value: ContentImage }) => {
-				const asset = field.asset;
-				if (!isDereferencedAsset(asset)) return '';
+				if (!isDereferencedAsset(field.asset)) return '';
 
-				const alt = resolveAltText({
-					altText: asset.altText,
-					caption: field.caption,
-				});
 				const caption = field.caption?.trim();
-				return [image(alt, asset.url), caption ? `*${caption}*` : '']
-					.filter(Boolean)
-					.join('\n\n');
+				return blocks(sectionImage(field), caption ? `*${caption}*` : '');
 			},
 		},
 		marks: linkMarks(siteUrl),

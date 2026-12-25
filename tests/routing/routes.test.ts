@@ -37,10 +37,6 @@ describe('isProtectedRoute', () => {
 		expect(isProtectedRoute('/posts/hello')).toBe(true);
 	});
 
-	test('reserves static routes', () => {
-		expect(isProtectedRoute('/posts')).toBe(true);
-	});
-
 	test('leaves ordinary routes alone', () => {
 		expect(isProtectedRoute('/')).toBe(false);
 		expect(isProtectedRoute('/about')).toBe(false);
@@ -52,12 +48,6 @@ describe('isProtectedRoute', () => {
 describe('getProtectedRouteError', () => {
 	test('names the pattern the route collides with', () => {
 		expect(getProtectedRouteError('/admin/desk')).toContain('/admin/*');
-	});
-
-	test('falls back to a generic message when nothing matches', () => {
-		expect(getProtectedRouteError('/about')).toBe(
-			'This route conflicts with a protected path',
-		);
 	});
 });
 

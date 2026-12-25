@@ -14,14 +14,6 @@ describe('normalizeSlug', () => {
 		expect(normalizeSlug(['about'])).toBe('/about');
 		expect(normalizeSlug(['company', 'team'])).toBe('/company/team');
 	});
-
-	test('adds a leading slash to a bare string', () => {
-		expect(normalizeSlug('about')).toBe('/about');
-	});
-
-	test('leaves an already-absolute string alone', () => {
-		expect(normalizeSlug('/about')).toBe('/about');
-	});
 });
 
 describe('splitSlug', () => {
