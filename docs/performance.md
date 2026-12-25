@@ -158,9 +158,9 @@ they had and simply render without a placeholder.
 
 ## 7. Static generation where it is free
 
-Both dynamic routes implement `generateStaticParams` with `dynamicParams = true`:
-known routes are prerendered at build time, and anything published afterwards
-still renders on first request instead of 404ing.
+Both dynamic routes implement `generateStaticParams` and leave `dynamicParams` at
+Next's default, `true`: known routes are prerendered at build time, and anything
+published afterwards still renders on first request instead of 404ing.
 
 Those params queries pass `perspective: 'published'` and `stega: false` — a build
 must never prerender draft content.
@@ -169,8 +169,9 @@ must never prerender draft content.
 
 Server Components by default. The only `'use client'` files are the ones that
 genuinely need the browser: the Studio page, the error boundary, the hooks
-module, and the Studio input components. Everything else — including every
-section component — renders on the server and ships no JavaScript.
+module, the Studio input components, and small leaves such as the header's
+mobile menu. Everything else — including every section component — renders on
+the server and ships no JavaScript.
 
 When something does need the client, push the boundary as far down as possible.
 A provider wrapped around `<html>` puts the entire tree in a client boundary.

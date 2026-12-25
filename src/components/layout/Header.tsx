@@ -1,4 +1,5 @@
 import Container from '@/components/layout/Container';
+import MobileMenu from '@/components/layout/MobileMenu';
 import NavLink from '@/components/layout/NavLink';
 import SmartImage from '@/components/utility/SmartImage';
 import type { NavLinkItem, SiteSettings } from '@/types';
@@ -14,9 +15,10 @@ type HeaderProps = {
  * users jump past the nav.
  *
  * The small-screen menu is a native `<details>` disclosure rather than a
- * JavaScript dropdown. That keeps the whole header a Server Component, adds
- * nothing to the bundle, and works before hydration — the trade is that it
- * cannot animate or close on outside click.
+ * JavaScript dropdown. That keeps the header a Server Component and works
+ * before hydration; `MobileMenu` adds only the handler that closes it when a
+ * link is followed. The trade is that it cannot animate or close on outside
+ * click.
  *
  * @param props.menu - Header links from site settings.
  * @param props.logo - Optional logo image; the site name is used when absent.
@@ -66,7 +68,7 @@ export default function Header({ menu, logo, siteName }: HeaderProps) {
 					</ul>
 
 					{links.length > 0 && (
-						<details className='relative ml-auto md:hidden'>
+						<MobileMenu className='relative ml-auto md:hidden'>
 							<summary
 								className='flex cursor-pointer list-none items-center rounded-theme p-2 text-foreground'
 								aria-label='Toggle navigation menu'
@@ -95,7 +97,7 @@ export default function Header({ menu, logo, siteName }: HeaderProps) {
 									</li>
 								))}
 							</ul>
-						</details>
+						</MobileMenu>
 					)}
 				</nav>
 			</Container>

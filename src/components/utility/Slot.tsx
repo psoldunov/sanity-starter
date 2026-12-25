@@ -1,7 +1,6 @@
 import {
 	Children,
 	cloneElement,
-	isValidElement,
 	type ReactElement,
 	type ReactNode,
 } from 'react';
@@ -42,7 +41,8 @@ function composeHandlers(
  *
  * @param props - Props to merge onto the child, including `className`.
  * @param props.children - Exactly one React element.
- * @returns The cloned child, or `null` when the child is not a single element.
+ * @returns The cloned child, or `null` when there is no child.
+ * @throws When `children` is anything other than a single React element.
  */
 export function Slot({ children, className, ...props }: SlotProps) {
 	if (!children) {
@@ -50,16 +50,10 @@ export function Slot({ children, className, ...props }: SlotProps) {
 		return null;
 	}
 
-	const child = Children.only(children);
-
-	if (!isValidElement(child)) {
-		console.error(
-			'Slot component expects a single valid React element as a child.',
-		);
-		return null;
-	}
-
-	const childProps = (child.props as Record<string, unknown>) || {};
+	const child = Children.only(children) as ReactElement<
+		Record<string, unknown>
+	>;
+	const childProps = child.props;
 	const mergedProps: Record<string, unknown> = { ...childProps, ...props };
 
 	for (const [key, slotValue] of Object.entries(props)) {
@@ -76,7 +70,7 @@ export function Slot({ children, className, ...props }: SlotProps) {
 		}
 	}
 
-	return cloneElement(child as ReactElement<Record<string, unknown>>, {
+	return cloneElement(child, {
 		...mergedProps,
 		className: cn(
 			typeof childProps.className === 'string'

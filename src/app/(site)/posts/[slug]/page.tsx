@@ -23,8 +23,6 @@ import { sanityFetch } from '@/sanity/lib/live';
 import { POST_SLUGS_QUERY, RELATED_POSTS_QUERY } from '@/sanity/lib/queries';
 import { getCachedOGImageUrl } from '@/sanity/lib/utils';
 
-export const dynamicParams = true;
-
 export async function generateStaticParams() {
 	const { data } = await sanityFetch({
 		query: POST_SLUGS_QUERY,
@@ -63,11 +61,12 @@ export async function generateMetadata({
 	const path = documentPath('post', slug);
 	const canonicalUrl = `${siteUrl}${path}`;
 	const ogImage = post.ogImage ?? post.coverImage ?? settings?.siteOgImage;
+	const title =
+		stripSiteTitleSuffix(post.metaTitle, siteName) ||
+		stripSiteTitleSuffix(post.title, siteName);
 
 	return {
-		title:
-			stripSiteTitleSuffix(post.metaTitle, siteName) ||
-			stripSiteTitleSuffix(post.title, siteName),
+		title,
 		description: post.metaDescription || post.excerpt || undefined,
 		robots: post.noIndex ? { index: false, follow: false } : undefined,
 		alternates: {
@@ -79,7 +78,7 @@ export async function generateMetadata({
 		openGraph: {
 			type: 'article',
 			url: canonicalUrl,
-			title: post.metaTitle || post.title || undefined,
+			title,
 			description: post.metaDescription || post.excerpt || undefined,
 			publishedTime: post.publishedAt || undefined,
 			images: ogImage ? [getCachedOGImageUrl(ogImage)] : [],
@@ -114,7 +113,10 @@ async function PostJsonLd({ slug }: { slug: string }) {
 			data={buildPostJsonLd({
 				siteUrl: getSiteUrl(),
 				path: documentPath('post', slug),
-				headline: post.metaTitle || post.title || siteName,
+				headline:
+					stripSiteTitleSuffix(post.metaTitle, siteName) ||
+					stripSiteTitleSuffix(post.title, siteName) ||
+					siteName,
 				description: post.metaDescription || post.excerpt,
 				imageUrl: isDereferencedAsset(cover) ? cover.url : undefined,
 				datePublished: post.publishedAt,

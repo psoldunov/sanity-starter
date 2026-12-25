@@ -16,8 +16,6 @@ import { SanityLive } from '@/sanity/lib/live';
 import { getCachedOGImageUrl } from '@/sanity/lib/utils';
 
 export const viewport: Viewport = {
-	width: 'device-width',
-	initialScale: 1,
 	colorScheme: 'light dark',
 };
 

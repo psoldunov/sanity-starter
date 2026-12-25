@@ -242,10 +242,10 @@ which derives from `LINKABLE_DOCUMENTS`.
 
 ### A newly published page 404s until redeploy
 
-It should not: both dynamic routes set `dynamicParams = true`, so routes outside
-`generateStaticParams` render on first request. If it persists, check that the
-document is published rather than draft-only, and that the route matches
-exactly, leading slash included.
+It should not: both dynamic routes keep Next's default `dynamicParams = true`, so
+routes outside `generateStaticParams` render on first request. If it persists,
+check that the document is published rather than draft-only, and that the route
+matches exactly, leading slash included.
 
 ## Build and CI
 
