@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { metadata as studioMetadata } from 'next-sanity/studio';
 
 export const metadata: Metadata = {
+	...studioMetadata,
 	title: 'Sanity Dashboard',
 };
 
