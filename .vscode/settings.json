@@ -3,7 +3,6 @@
 	"prettier.enable": false,
 	"editor.tabSize": 2,
 	"npm.packageManager": "bun",
-	"figma.assetExportDirectory": "export/assets",
 	"editor.defaultFormatter": "biomejs.biome",
 	"[javascript]": {
 		"editor.defaultFormatter": "biomejs.biome"
