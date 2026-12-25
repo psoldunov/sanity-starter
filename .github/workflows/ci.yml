@@ -34,6 +34,10 @@ jobs:
           # actions/checkout takes by default is not enough history.
           fetch-depth: 0
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.5.0'
@@ -139,6 +143,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
 
       - uses: oven-sh/setup-bun@v2
         with:
