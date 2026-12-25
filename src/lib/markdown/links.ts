@@ -8,7 +8,8 @@ import type { ResolvedDestination } from '@/types';
  *
  * For a CMS `link` field, use `linkUrl`, which resolves it first.
  *
- * A URL with a scheme (`https:`, `mailto:`, `tel:`) passes through untouched.
+ * A valid URL with a scheme (`https:`, `mailto:`, `tel:`) passes through
+ * untouched.
  * `//host` becomes `https://host`.
  *
  * @param href - The URL as stored or resolved.
@@ -22,7 +23,9 @@ export function absoluteUrl(href: string, baseUrl: string): string | undefined {
 	const trimmed = href.trim();
 
 	if (!trimmed || trimmed.startsWith('#')) return undefined;
-	if (/^[a-z][a-z\d+.-]*:/i.test(trimmed)) return trimmed;
+	if (/^[a-z][a-z\d+.-]*:/i.test(trimmed)) {
+		return URL.canParse(trimmed) ? trimmed : undefined;
+	}
 
 	try {
 		return new URL(

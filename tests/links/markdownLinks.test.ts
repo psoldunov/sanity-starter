@@ -25,4 +25,5 @@ test('every link that leaves the page comes out usable from the markdown', () =>
 	expect(absoluteUrl('#top', SITE)).toBeUndefined();
 	expect(absoluteUrl('  ', SITE)).toBeUndefined();
 	expect(absoluteUrl('\\\\[', SITE)).toBeUndefined();
+	expect(absoluteUrl('https://[', SITE)).toBeUndefined();
 });
