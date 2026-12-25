@@ -42,7 +42,7 @@ function composeHandlers(
  * @param props - Props to merge onto the child, including `className`.
  * @param props.children - Exactly one React element.
  * @returns The cloned child, or `null` when there is no child.
- * @throws When `children` is anything other than a single React element.
+ * @throws When `children` is truthy but not a single React element.
  */
 export function Slot({ children, className, ...props }: SlotProps) {
 	if (!children) {

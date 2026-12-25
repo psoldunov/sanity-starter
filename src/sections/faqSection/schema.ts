@@ -61,6 +61,12 @@ const faqSection = defineSection({
 			heading: 'heading',
 			items: 'items',
 		},
+		/**
+		 * Builds the section's row in the Studio.
+		 *
+		 * @param selection - The fields `select` reads.
+		 * @returns The heading and the question count.
+		 */
 		prepare({ heading, items }) {
 			const count = Array.isArray(items) ? items.length : 0;
 			return {

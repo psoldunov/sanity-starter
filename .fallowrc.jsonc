@@ -34,7 +34,7 @@
 	],
 
 	"ignoreDependencies": [
-		// Used at `sanity.config.ts:7`. fallow classifies that file as
+		// Used in `sanity.config.ts`. fallow classifies that file as
 		// non-production, so the plugin reads as test-only; it is neither.
 		"sanity-plugin-media"
 	],

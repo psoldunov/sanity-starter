@@ -19,6 +19,8 @@ const sitemapReaders = new Map<
  * Reads the same stega-free, published, indexable lists as the LLM index
  * files, so the two can never disagree about which documents exist. The reads
  * are issued together — they do not depend on each other.
+ *
+ * @returns One entry per indexable document and collection index.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const baseUrl = getSiteUrl();

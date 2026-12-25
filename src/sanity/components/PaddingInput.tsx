@@ -13,6 +13,12 @@ type PaddingStringInputProps = StringInputProps & {
 	};
 };
 
+/**
+ * Studio input showing a padding option list as a row of toggle buttons.
+ *
+ * @param props - Sanity's string input props; `options.list` supplies the buttons.
+ * @returns The button row.
+ */
 export default function PaddingInput(props: PaddingStringInputProps) {
 	const {
 		value,
