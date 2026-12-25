@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { formatPostDate } from '@/lib/date';
+
+/** The formatter is built on import, so the zone west of UTC is set first. */
+const hostZone = process.env.TZ;
+process.env.TZ = 'America/Los_Angeles';
+const { formatPostDate } = await import('@/lib/date');
+process.env.TZ = hostZone ?? 'Etc/UTC';
 
 describe('formatPostDate', () => {
 	test('formats an ISO timestamp', () => {

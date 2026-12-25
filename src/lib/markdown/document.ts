@@ -1,19 +1,19 @@
-import { isDereferencedAsset, resolveAltText } from '@/lib/image';
 import { documentPath } from '@/lib/links';
 import {
 	blocks,
 	frontMatter,
 	heading,
-	image,
 	inline,
 	prose,
 	type Text,
 } from '@/lib/markdown/format';
+import { sectionImage } from '@/lib/markdown/image';
 import { postBodyToMarkdown } from '@/lib/markdown/portableText';
 import {
 	type MarkdownContext,
 	sectionToMarkdown,
 } from '@/lib/markdown/sections';
+import { toAbsoluteUrl } from '@/lib/url';
 import type { PublishedPage, PublishedPost } from '@/types';
 
 /**
@@ -89,7 +89,7 @@ export function pageToMarkdown(
 	const fields = {
 		title: documentTitle(summary, route),
 		description: documentDescription(summary, context.siteDescription),
-		url: route === '/' ? context.siteUrl : `${context.siteUrl}${route}`,
+		url: toAbsoluteUrl(context.siteUrl, route),
 		updated: page._updatedAt.slice(0, 10),
 	};
 
@@ -116,7 +116,6 @@ export function postToMarkdown(
 ): string {
 	const path = documentPath('post', post.slug ?? undefined);
 	const summary = { ...post, llmsSummary: post.geo?.llmsSummary };
-	const cover = post.coverImage?.asset;
 
 	const fields = {
 		title: documentTitle(summary, path),
@@ -129,9 +128,7 @@ export function postToMarkdown(
 	const body = blocks(
 		heading(1, post.title),
 		prose(post.excerpt),
-		isDereferencedAsset(cover)
-			? image(resolveAltText({ altText: cover.altText }), cover.url)
-			: '',
+		sectionImage(post.coverImage),
 		postBodyToMarkdown(post.content, context.siteUrl),
 	);
 

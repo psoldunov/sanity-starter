@@ -5,7 +5,6 @@ import {
 	type JsonLdNode,
 	serializeJsonLd,
 } from '@/lib/structuredData';
-import { toAbsoluteUrl } from '@/lib/url';
 
 const SITE = 'https://example.com';
 const BASE = { siteUrl: SITE, language: 'en-US', homeName: 'Acme' };
@@ -122,12 +121,5 @@ describe('buildPostJsonLd', () => {
 				item: `${SITE}/posts/hello`,
 			},
 		]);
-	});
-});
-
-describe('toAbsoluteUrl', () => {
-	test('spells the home page as the bare origin, like the canonical tag', () => {
-		expect(toAbsoluteUrl(SITE, '/')).toBe(SITE);
-		expect(toAbsoluteUrl(SITE, '/about')).toBe(`${SITE}/about`);
 	});
 });

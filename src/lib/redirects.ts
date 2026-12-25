@@ -117,6 +117,7 @@ export function pickRedirect<
 /**
  * Appends the part of `path` that sits beneath `route` to a destination, so a
  * `/work` → `/projects` prefix rule sends `/work/kast` to `/projects/kast`.
+ * The remainder goes before the destination's query or hash, if it has one.
  *
  * SECURITY: the result is re-checked with `isSafeInternalPath` because
  * concatenation can reintroduce a protocol-relative URL that neither input had
@@ -139,10 +140,9 @@ export function appendPreservedSlug(
 
 	if (!remainder.startsWith('/')) return undefined;
 
-	const base = destinationUrl.endsWith('/')
-		? destinationUrl.slice(0, -1)
-		: destinationUrl;
-	const url = `${base}${remainder}`;
+	const suffixStart = destinationUrl.search(/[?#]|$/);
+	const base = destinationUrl.slice(0, suffixStart).replace(/\/$/, '');
+	const url = `${base}${remainder}${destinationUrl.slice(suffixStart)}`;
 
 	return isSafeInternalPath(url) ? url : undefined;
 }
