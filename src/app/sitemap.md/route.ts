@@ -1,7 +1,12 @@
+import { DEFAULT_SITE_NAME } from '@/config';
 import { indexGroups, sitemapMarkdown } from '@/lib/markdown/indexFiles';
 import { llmResponse } from '@/lib/markdown/response';
 import { getSiteUrl } from '@/lib/url';
-import { getIndexablePages, getIndexablePosts } from '@/sanity/lib/fetchers';
+import {
+	getIndexablePages,
+	getIndexablePosts,
+	getPublishedSettings,
+} from '@/sanity/lib/fetchers';
 
 /**
  * @file `/sitemap.md`: `/llms.txt` without the descriptions. Search engines read
@@ -13,18 +18,22 @@ import { getIndexablePages, getIndexablePosts } from '@/sanity/lib/fetchers';
 export const dynamic = 'force-static';
 
 /**
- * Builds `/sitemap.md` from the indexable documents.
+ * Builds `/sitemap.md` from the published settings and indexable documents.
  *
  * @returns The file, as `text/markdown`.
  */
 export async function GET() {
-	const [pages, posts] = await Promise.all([
+	const [pages, posts, settings] = await Promise.all([
 		getIndexablePages(),
 		getIndexablePosts(),
+		getPublishedSettings(),
 	]);
 
 	const body = sitemapMarkdown(
-		indexGroups(pages, posts, { siteUrl: getSiteUrl() }),
+		indexGroups(pages, posts, {
+			siteUrl: getSiteUrl(),
+			siteName: settings?.siteName || DEFAULT_SITE_NAME,
+		}),
 	);
 
 	return llmResponse(body, { format: 'markdown' });

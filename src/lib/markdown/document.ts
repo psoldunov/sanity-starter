@@ -13,6 +13,7 @@ import {
 	type MarkdownContext,
 	sectionToMarkdown,
 } from '@/lib/markdown/sections';
+import { stripSiteTitleSuffix } from '@/lib/metadataTitles';
 import { toAbsoluteUrl } from '@/lib/url';
 import type { PublishedPage, PublishedPost } from '@/types';
 
@@ -31,22 +32,31 @@ export type DocumentSummary = {
 
 /** Everything a document's markdown needs besides the document. */
 export type DocumentMarkdownContext = MarkdownContext & {
+	/** The site name, which is cut from the end of a document's title. */
+	siteName: string;
 	/** The site description, which a document's own falls back to, as in `<head>`. */
 	siteDescription?: string | null;
 };
 
 /**
- * A document's title as an index lists it: its meta title, else its title.
+ * A document's title as an index lists it: its meta title, else its title,
+ * each without a trailing site name.
  *
  * @param document - The page or post.
  * @param fallback - Used when both are empty, e.g. the route.
+ * @param siteName - The site name to cut from either title.
  * @returns The title.
  */
 export function documentTitle(
 	document: DocumentSummary,
 	fallback: string,
+	siteName: string,
 ): string {
-	return inline(document.metaTitle || document.title || fallback);
+	return inline(
+		stripSiteTitleSuffix(document.metaTitle, siteName) ||
+			stripSiteTitleSuffix(document.title, siteName) ||
+			fallback,
+	);
 }
 
 /**
@@ -76,7 +86,7 @@ export function documentDescription(
  * as copy and design-only markup never reaches the model.
  *
  * @param page - The page, as `PAGE_QUERY` returns it, read without stega.
- * @param context - The site URL and description.
+ * @param context - The site URL, name and description.
  * @returns The document, ending in a newline.
  */
 export function pageToMarkdown(
@@ -87,7 +97,7 @@ export function pageToMarkdown(
 	const summary = { ...page, llmsSummary: page.geo?.llmsSummary };
 
 	const fields = {
-		title: documentTitle(summary, route),
+		title: documentTitle(summary, route, context.siteName),
 		description: documentDescription(summary, context.siteDescription),
 		url: toAbsoluteUrl(context.siteUrl, route),
 		updated: page._updatedAt.slice(0, 10),
@@ -107,7 +117,7 @@ export function pageToMarkdown(
  * it — title, excerpt, cover image, body.
  *
  * @param post - The post, as `POST_QUERY` returns it, read without stega.
- * @param context - The site URL and description.
+ * @param context - The site URL, name and description.
  * @returns The document, ending in a newline.
  */
 export function postToMarkdown(
@@ -118,7 +128,7 @@ export function postToMarkdown(
 	const summary = { ...post, llmsSummary: post.geo?.llmsSummary };
 
 	const fields = {
-		title: documentTitle(summary, path),
+		title: documentTitle(summary, path, context.siteName),
 		description: documentDescription(summary, context.siteDescription),
 		url: `${context.siteUrl}${path}`,
 		published: post.publishedAt?.slice(0, 10) ?? '',

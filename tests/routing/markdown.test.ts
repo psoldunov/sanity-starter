@@ -55,7 +55,7 @@ describe('llms.txt listing', () => {
 					llmsListing: 'listed',
 				},
 			],
-			{ siteUrl: 'https://example.com' },
+			{ siteUrl: 'https://example.com', siteName: 'Acme' },
 		);
 		const urls = Object.fromEntries(
 			groups.map((group) => [group.title, group.entries.map((e) => e.url)]),

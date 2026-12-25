@@ -26,11 +26,13 @@ export async function GET() {
 		getPublishedSettings(),
 	]);
 
+	const siteName = settings?.siteName || DEFAULT_SITE_NAME;
 	const body = llmsTxt({
-		siteName: settings?.siteName || DEFAULT_SITE_NAME,
+		siteName,
 		summary: settings?.siteDescription,
 		groups: indexGroups(pages, posts, {
 			siteUrl: getSiteUrl(),
+			siteName,
 			siteDescription: settings?.siteDescription,
 		}),
 	});
