@@ -169,8 +169,9 @@ must never prerender draft content.
 
 Server Components by default. The only `'use client'` files are the ones that
 genuinely need the browser: the Studio page, the error boundary, the hooks
-module, and the Studio input components. Everything else — including every
-section component — renders on the server and ships no JavaScript.
+module, the Studio input components, and small leaves such as the header's
+mobile menu. Everything else — including every section component — renders on
+the server and ships no JavaScript.
 
 When something does need the client, push the boundary as far down as possible.
 A provider wrapped around `<html>` puts the entire tree in a client boundary.
