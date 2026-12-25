@@ -19,8 +19,6 @@ import { sanityFetch } from '@/sanity/lib/live';
 import { PAGE_ROUTES_QUERY, REDIRECT_QUERY } from '@/sanity/lib/queries';
 import { getCachedOGImageUrl } from '@/sanity/lib/utils';
 
-export const dynamicParams = true;
-
 export async function generateStaticParams() {
 	const { data } = await sanityFetch({
 		query: PAGE_ROUTES_QUERY,

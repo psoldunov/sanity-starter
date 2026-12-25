@@ -23,8 +23,6 @@ import { sanityFetch } from '@/sanity/lib/live';
 import { POST_SLUGS_QUERY, RELATED_POSTS_QUERY } from '@/sanity/lib/queries';
 import { getCachedOGImageUrl } from '@/sanity/lib/utils';
 
-export const dynamicParams = true;
-
 export async function generateStaticParams() {
 	const { data } = await sanityFetch({
 		query: POST_SLUGS_QUERY,

@@ -158,9 +158,9 @@ they had and simply render without a placeholder.
 
 ## 7. Static generation where it is free
 
-Both dynamic routes implement `generateStaticParams` with `dynamicParams = true`:
-known routes are prerendered at build time, and anything published afterwards
-still renders on first request instead of 404ing.
+Both dynamic routes implement `generateStaticParams` and leave `dynamicParams` at
+Next's default, `true`: known routes are prerendered at build time, and anything
+published afterwards still renders on first request instead of 404ing.
 
 Those params queries pass `perspective: 'published'` and `stega: false` — a build
 must never prerender draft content.
