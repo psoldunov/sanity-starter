@@ -14,8 +14,6 @@ import { apiVersion } from '@/sanity/env';
 
 type SectionIdCandidate = {
 	id?: unknown;
-	_type?: unknown;
-	_key?: unknown;
 };
 
 function extractSectionIds(sections: SectionIdCandidate[]): string[] {
@@ -54,6 +52,9 @@ function extractSectionIds(sections: SectionIdCandidate[]): string[] {
  * document just for viewing it mid-edit. A missing anchor is flagged instead,
  * and stays selectable so the select shows what is stored.
  *
+ * A failed query says nothing about the target page, so the stored anchor stays
+ * selectable and is not flagged as missing.
+ *
  * @param props - Standard Sanity string input props for `sectionId`.
  * @returns The anchor picker, or `null` when the link has no page to anchor to.
  */
@@ -68,6 +69,7 @@ export default function SectionIdInput(props: StringInputProps) {
 	const documentStore = useDocumentStore();
 	const [sectionIds, setSectionIds] = useState<string[]>([]);
 	const [loading, setLoading] = useState(false);
+	const [failed, setFailed] = useState(false);
 	const [isPage, setIsPage] = useState(true);
 	const previousPageRef = useRef<string | undefined>(undefined);
 
@@ -100,13 +102,13 @@ export default function SectionIdInput(props: StringInputProps) {
 		previousPageRef.current = currentPageRef;
 		setIsPage(true);
 		setLoading(true);
+		setFailed(false);
 
 		const subscription = documentStore
 			.listenQuery(
-				`*[_id in [$pageId, "drafts." + $pageId]]
-					| order(_id desc)[0]{
+				`*[_id in [$pageId, "drafts." + $pageId]][0]{
 						_type,
-						sections[]{ id, _type, _key }
+						sections[]{ id }
 					}`,
 				{ pageId: currentPageRef },
 				{ perspective: 'drafts', apiVersion },
@@ -128,6 +130,7 @@ export default function SectionIdInput(props: StringInputProps) {
 				error: (error: unknown) => {
 					console.error('Error fetching section IDs:', error);
 					setSectionIds([]);
+					setFailed(true);
 					setLoading(false);
 				},
 			});
@@ -137,15 +140,18 @@ export default function SectionIdInput(props: StringInputProps) {
 		};
 	}, [currentPageRef, clearSectionId, documentStore]);
 
-	const isMissing = !loading && !!value && !sectionIds.includes(value);
+	const isUnlisted = !loading && !!value && !sectionIds.includes(value);
+	const isMissing = isUnlisted && !failed;
 
 	const options = useMemo(
 		() => [
 			{ value: '', title: 'No anchor' },
 			...sectionIds.map((id) => ({ value: id, title: id })),
-			...(isMissing && value ? [{ value, title: `${value} (missing)` }] : []),
+			...(isUnlisted && value
+				? [{ value, title: isMissing ? `${value} (missing)` : value }]
+				: []),
 		],
-		[sectionIds, isMissing, value],
+		[sectionIds, isUnlisted, isMissing, value],
 	);
 
 	if (!pageRef?._ref || !isPage) {
@@ -188,7 +194,15 @@ export default function SectionIdInput(props: StringInputProps) {
 						</Text>
 					</Card>
 				)}
-				{!loading && sectionIds.length === 0 && (
+				{failed && (
+					<Card tone='caution' padding={3} radius={2} border>
+						<Text size={1}>
+							The sections of the linked page could not be loaded. Reload the
+							Studio to try again.
+						</Text>
+					</Card>
+				)}
+				{!loading && !failed && sectionIds.length === 0 && (
 					<Text size={1} muted>
 						No section IDs found for this page.
 					</Text>

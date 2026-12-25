@@ -3,15 +3,11 @@ import { PADDING_CONFIG } from '@/config';
 import PaddingInput from '@/sanity/components/PaddingInput';
 import SectionPreview from '@/sanity/components/SectionPreview';
 import { HIDDEN_SECTION_DESCRIPTION } from '@/sanity/constants';
-import type { PaddingSize } from '@/types';
 import type { DefineSectionOptions } from './types';
 
 const PADDING_OPTIONS = Object.entries(PADDING_CONFIG).map(
-	([value, config]) => ({
-		value: value as PaddingSize,
-		label: config.label,
-	}),
-) as Array<{ value: PaddingSize; label: string }>;
+	([value, { label }]) => ({ title: label, value }),
+);
 
 /**
  * Defines a Sanity section schema with common fields.
@@ -51,39 +47,15 @@ export default function defineSection(options: DefineSectionOptions) {
 				title: 'Padding',
 				group: 'configuration',
 				fields: [
-					{
-						type: 'string',
-						name: 'top',
-						title: 'Top',
-						initialValue: 'small',
-						components: {
-							input: PaddingInput,
-						},
-						options: {
-							layout: 'select',
-							list: PADDING_OPTIONS.map(({ label, value }) => ({
-								title: label,
-								value,
-							})),
-						},
-					},
-					{
-						type: 'string',
-						name: 'bottom',
-						title: 'Bottom',
-						initialValue: 'small',
-						components: {
-							input: PaddingInput,
-						},
-						options: {
-							layout: 'select',
-							list: PADDING_OPTIONS.map(({ label, value }) => ({
-								title: label,
-								value,
-							})),
-						},
-					},
-				],
+					{ name: 'top', title: 'Top' },
+					{ name: 'bottom', title: 'Bottom' },
+				].map((side) => ({
+					...side,
+					type: 'string',
+					initialValue: 'small',
+					components: { input: PaddingInput },
+					options: { layout: 'select', list: PADDING_OPTIONS },
+				})),
 				validation: (rule: Rule) => rule.required(),
 			} as FieldDefinition);
 
@@ -115,7 +87,6 @@ export default function defineSection(options: DefineSectionOptions) {
 				title: 'ID',
 				group: 'configuration',
 				description: 'The ID of the section for internal linking (optional)',
-				validation: (rule) => rule.optional(),
 			},
 			{
 				type: 'boolean',
