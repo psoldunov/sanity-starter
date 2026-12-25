@@ -6,21 +6,12 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"ignoreUnknown": false,
-		"maxSize": 200000,
-		"includes": [
-			"**",
-			"!**/src/sanity/types/sanity.types.ts",
-			"!**/schema.json",
-			"!**/.context"
-		]
+		"maxSize": 200000
 	},
 	"formatter": {
-		"enabled": true,
 		"indentStyle": "tab"
 	},
 	"linter": {
-		"enabled": true,
 		"rules": {
 			"preset": "recommended",
 			"suspicious": {
@@ -47,7 +38,6 @@
 		}
 	},
 	"assist": {
-		"enabled": true,
 		"actions": {
 			"source": {
 				"organizeImports": "on"
@@ -68,8 +58,7 @@
 		"linter": { "enabled": false }
 	},
 	"tailwind": {
-		"attributes": ["class", "className", "classList"],
-		"mergeFunctions": ["cn", "clsx", "tw"],
+		"mergeFunctions": ["cn", "clsx"],
 		"stylesheet": "./src/styles/globals.css"
 	}
 }
