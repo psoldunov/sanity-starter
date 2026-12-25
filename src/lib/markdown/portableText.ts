@@ -13,12 +13,12 @@ type ContentImage = Extract<PostContent[number], { _type: 'contentImage' }>;
 
 /**
  * The `link` mark renderer: an absolute URL, since the markdown is read away
- * from the page it came from. A link with no `href` keeps its text.
+ * from the page it came from. A link with no usable `href` keeps its text.
  *
- * @param siteUrl - The site origin, without a trailing slash.
+ * @param baseUrl - What relative links resolve against, as in `absoluteUrl`.
  * @returns The `marks` option for `portableTextToMarkdown`.
  */
-function linkMarks(siteUrl: string) {
+function linkMarks(baseUrl: string) {
 	return {
 		link: ({
 			value: mark,
@@ -29,7 +29,7 @@ function linkMarks(siteUrl: string) {
 		}) => {
 			const href =
 				typeof mark?.href === 'string'
-					? absoluteUrl(mark.href, siteUrl)
+					? absoluteUrl(mark.href, baseUrl)
 					: undefined;
 			return href ? `[${children}](${linkTarget(href)})` : children;
 		},
@@ -69,12 +69,12 @@ export function richTextToMarkdown(
  * fallback — add a renderer for each block type you add to the post schema.
  *
  * @param value - A post's `content`.
- * @param siteUrl - The site origin, without a trailing slash.
+ * @param baseUrl - The post's URL, which its relative links resolve against.
  * @returns The Markdown, or an empty string when there is no content.
  */
 export function postBodyToMarkdown(
 	value: PostContent | null | undefined,
-	siteUrl: string,
+	baseUrl: string,
 ): string {
 	if (!value?.length) return '';
 
@@ -87,7 +87,7 @@ export function postBodyToMarkdown(
 				return blocks(sectionImage(field), caption ? `*${caption}*` : '');
 			},
 		},
-		marks: linkMarks(siteUrl),
+		marks: linkMarks(baseUrl),
 		unknownType: () => '',
 	});
 }

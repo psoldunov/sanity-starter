@@ -129,7 +129,7 @@ export function postToMarkdown(
 		heading(1, post.title),
 		prose(post.excerpt),
 		sectionImage(post.coverImage),
-		postBodyToMarkdown(post.content, context.siteUrl),
+		postBodyToMarkdown(post.content, fields.url),
 	);
 
 	return `${frontMatter(fields)}\n\n${body}\n`;
