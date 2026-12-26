@@ -1,10 +1,10 @@
 # Content model
 
-Four document types: `settings`, `page`, `post` and `redirect`. Each section
-below gives the editor's view first, then what the developer needs to know.
+Five document types: `settings`, `page`, `blogPage`, `post` and `redirect`. Each
+section below gives the editor's view first, then what the developer needs to know.
 
 Schema source lives in `src/sanity/schema/documents/`. The Studio structure —
-Settings, then Pages and Redirects, then Posts — is defined in
+Settings, then Pages and Redirects, then Blog (its own Settings, and Posts) — is defined in
 [`sanity.config.ts`](../sanity.config.ts).
 
 ## Settings (singleton)
@@ -35,8 +35,8 @@ need them. `SITE_SETTINGS_QUERY` projects link destinations with
 and `FooterNavColumn` from
 [`src/types/index.ts`](../src/types/index.ts).
 
-Being a singleton is enforced in `sanity.config.ts`: `settings` is in
-`singletonTypes`, its create template is filtered out, and only `publish`,
+Being a singleton is enforced in `sanity.config.ts`: `settings` and `blogPage` are in
+`singletonTypes`, their create templates are filtered out, and only `publish`,
 `discardChanges` and `restore` survive as document actions.
 
 ## Page
@@ -82,9 +82,28 @@ markdown and no `/llms.txt` entry.
 sitemap, the markdown routes and `/llms.txt`. Sections are rendered
 by `SectionRenderer` — see [sections](./sections.md).
 
+## Blog page (singleton)
+
+[`src/sanity/schema/documents/blogPage.ts`](../src/sanity/schema/documents/blogPage.ts)
+
+The copy around the post list at `/posts`. In the Studio it is **Blog → Settings**.
+
+| Field | Group | Type | Required | Purpose |
+| --- | --- | --- | --- | --- |
+| `title` | General | string | Yes | Heading of the blog page, and its name in breadcrumbs and `/llms.txt`. |
+| `description` | General | text | No | Line under the heading, and the meta description fallback. |
+| `metaTitle` | SEO | string | No | Overrides `title` in search results and `/llms.txt`. |
+| `metaDescription` | SEO | text | No | Overrides `description` in search results and `/llms.txt`. |
+| `ogImage` | SEO | image | No | Overrides `settings.siteOgImage`. |
+
+**Developer notes.** Read through `getBlogPage()`, `getBlogPageForMetadata()` or
+`getPublishedBlogPage()`. Until the document is published, all three return the title and
+description in `BLOG_INDEX` ([`src/config/index.ts`](../src/config/index.ts)), so a new project
+has a working blog page before anyone opens the Studio.
+
 ## Post
 
-[`src/sanity/schema/documents/post.ts`](../src/sanity/schema/documents/post.ts)
+[`src/sanity/schema/documents/post.tsx`](../src/sanity/schema/documents/post.tsx)
 
 A blog article, rendered by the templated `/posts` routes rather than by the page
 builder — the deliberate counterpart to `page`. See

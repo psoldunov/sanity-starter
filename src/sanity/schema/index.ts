@@ -2,6 +2,7 @@ import page from '@/sanity/schema/documents/base/page';
 import redirect from '@/sanity/schema/documents/base/redirect';
 import { sectionTypes } from '@/sections/schemas.generated';
 import settings from './documents/base/settings';
+import blogPage from './documents/blogPage';
 import post from './documents/post';
 import { geo } from './objects/geo';
 import { internalDestination } from './objects/internalDestination';
@@ -16,6 +17,7 @@ const schemaTypes = [
 	linkWithLabel,
 	internalDestination,
 	geo,
+	blogPage,
 	post,
 ];
 

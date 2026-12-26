@@ -6,7 +6,6 @@ import JsonLd from '@/components/utility/JsonLd';
 import RichText from '@/components/utility/RichText';
 import SmartImage from '@/components/utility/SmartImage';
 import { DEFAULT_SITE_NAME, SITE_LOCALE } from '@/config';
-import { STATIC_ROUTES } from '@/config/linkables';
 import { formatPostDate } from '@/lib/date';
 import { isDereferencedAsset } from '@/lib/image';
 import { documentPath } from '@/lib/links';
@@ -15,6 +14,7 @@ import { stripSiteTitleSuffix } from '@/lib/metadataTitles';
 import { buildPostJsonLd } from '@/lib/structuredData';
 import { getSiteUrl } from '@/lib/url';
 import {
+	getBlogPageForMetadata,
 	getPost,
 	getPostForMetadata,
 	getSettingsForMetadata,
@@ -97,16 +97,15 @@ export async function generateMetadata({
  * @returns The post's JSON-LD, or `null` without a post or a site name.
  */
 async function PostJsonLd({ slug }: { slug: string }) {
-	const [post, settings] = await Promise.all([
+	const [post, blog, settings] = await Promise.all([
 		getPostForMetadata(slug),
+		getBlogPageForMetadata(),
 		getSettingsForMetadata(),
 	]);
 	const siteName = settings?.siteName;
 	if (!post || !siteName) return null;
 
 	const cover = post.coverImage?.asset;
-	const indexPath = documentPath('post');
-	const index = STATIC_ROUTES.find((route) => route.path === indexPath);
 
 	return (
 		<JsonLd
@@ -123,7 +122,7 @@ async function PostJsonLd({ slug }: { slug: string }) {
 				dateModified: post._updatedAt,
 				language: SITE_LOCALE.language,
 				siteName,
-				index: index && { name: index.label, path: index.path },
+				index: { name: blog.title, path: documentPath('post') },
 			})}
 		/>
 	);

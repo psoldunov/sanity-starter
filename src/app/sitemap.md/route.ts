@@ -5,6 +5,7 @@ import { getSiteUrl } from '@/lib/url';
 import {
 	getIndexablePages,
 	getIndexablePosts,
+	getPublishedBlogPage,
 	getPublishedSettings,
 } from '@/sanity/lib/fetchers';
 
@@ -23,14 +24,16 @@ export const dynamic = 'force-static';
  * @returns The file, as `text/markdown`.
  */
 export async function GET() {
-	const [pages, posts, settings] = await Promise.all([
+	const [pages, posts, blog, settings] = await Promise.all([
 		getIndexablePages(),
 		getIndexablePosts(),
+		getPublishedBlogPage(),
 		getPublishedSettings(),
 	]);
 
 	const body = sitemapMarkdown(
 		indexGroups(pages, posts, {
+			blog,
 			siteUrl: getSiteUrl(),
 			siteName: settings?.siteName || DEFAULT_SITE_NAME,
 		}),

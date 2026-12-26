@@ -5,6 +5,7 @@ import { getSiteUrl } from '@/lib/url';
 import {
 	getIndexablePages,
 	getIndexablePosts,
+	getPublishedBlogPage,
 	getPublishedSettings,
 } from '@/sanity/lib/fetchers';
 
@@ -20,9 +21,10 @@ export const dynamic = 'force-static';
  * @returns The file, as `text/plain`.
  */
 export async function GET() {
-	const [pages, posts, settings] = await Promise.all([
+	const [pages, posts, blog, settings] = await Promise.all([
 		getIndexablePages(),
 		getIndexablePosts(),
+		getPublishedBlogPage(),
 		getPublishedSettings(),
 	]);
 
@@ -31,6 +33,7 @@ export async function GET() {
 		siteName,
 		summary: settings?.siteDescription,
 		groups: indexGroups(pages, posts, {
+			blog,
 			siteUrl: getSiteUrl(),
 			siteName,
 			siteDescription: settings?.siteDescription,

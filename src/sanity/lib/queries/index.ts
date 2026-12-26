@@ -137,6 +137,15 @@ export const POSTS_PAGE_QUERY =
   }
 }`);
 
+/** The blog index's copy and SEO fields, from the `blogPage` singleton. */
+export const BLOG_PAGE_QUERY = defineQuery(`*[_type == "blogPage"][0]{
+  title,
+  description,
+  metaTitle,
+  metaDescription,
+  ogImage
+}`);
+
 /** Total post count, for pagination controls. */
 export const POSTS_COUNT_QUERY = defineQuery(
 	`count(*[_type == "post" && defined(slug.current)])`,

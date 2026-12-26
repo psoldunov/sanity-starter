@@ -4,14 +4,20 @@ import Pagination from '@/components/blog/Pagination';
 import PostCard from '@/components/blog/PostCard';
 import Container from '@/components/layout/Container';
 import JsonLd from '@/components/utility/JsonLd';
-import { BLOG_INDEX, SITE_LOCALE } from '@/config';
+import { BLOG_INDEX, DEFAULT_SITE_NAME, SITE_LOCALE } from '@/config';
 import { documentPath } from '@/lib/links';
 import { htmlPathToMarkdownPath } from '@/lib/markdown/paths';
+import { stripSiteTitleSuffix } from '@/lib/metadataTitles';
 import { buildPageJsonLd } from '@/lib/structuredData';
 import { getSiteUrl } from '@/lib/url';
-import { getSettingsForMetadata } from '@/sanity/lib/fetchers';
+import {
+	getBlogPage,
+	getBlogPageForMetadata,
+	getSettingsForMetadata,
+} from '@/sanity/lib/fetchers';
 import { sanityFetch } from '@/sanity/lib/live';
 import { POSTS_COUNT_QUERY, POSTS_PAGE_QUERY } from '@/sanity/lib/queries';
+import { getCachedOGImageUrl } from '@/sanity/lib/utils';
 
 /** Posts shown per page of the index. */
 const PAGE_SIZE = 9;
@@ -31,17 +37,26 @@ export async function generateMetadata({
 }: {
 	searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }): Promise<Metadata> {
-	const [settings, { page: pageParam }] = await Promise.all([
+	const [blog, settings, { page: pageParam }] = await Promise.all([
+		getBlogPageForMetadata(),
 		getSettingsForMetadata(),
 		searchParams,
 	]);
 	const page = parsePageParam(pageParam);
 	const base = documentPath('post');
 	const canonical = page !== null && page > 1 ? `${base}?page=${page}` : base;
+	const siteName = settings?.siteName || DEFAULT_SITE_NAME;
+	const ogImage = blog.ogImage ?? settings?.siteOgImage;
 
 	return {
-		title: BLOG_INDEX.title,
-		description: settings?.siteDescription || BLOG_INDEX.description,
+		title:
+			stripSiteTitleSuffix(blog.metaTitle, siteName) ||
+			stripSiteTitleSuffix(blog.title, siteName),
+		description:
+			blog.metaDescription ||
+			blog.description ||
+			settings?.siteDescription ||
+			undefined,
 		alternates: {
 			canonical,
 			types:
@@ -50,6 +65,13 @@ export async function generateMetadata({
 							'text/markdown': `${getSiteUrl()}${htmlPathToMarkdownPath(base)}`,
 						}
 					: undefined,
+		},
+		openGraph: {
+			images: ogImage ? [getCachedOGImageUrl(ogImage)] : [],
+			siteName: settings?.siteName || undefined,
+			type: 'website',
+			url: canonical,
+			locale: SITE_LOCALE.openGraph,
 		},
 	};
 }
@@ -100,14 +122,17 @@ export default async function PostsIndexPage({
 
 	const start = (currentPage - 1) * PAGE_SIZE;
 
-	const [{ data: posts }, { data: total }, settings] = await Promise.all([
-		sanityFetch({
-			query: POSTS_PAGE_QUERY,
-			params: { start, end: start + PAGE_SIZE },
-		}),
-		sanityFetch({ query: POSTS_COUNT_QUERY, stega: false }),
-		getSettingsForMetadata(),
-	]);
+	const [{ data: posts }, { data: total }, blog, blogMetadata, settings] =
+		await Promise.all([
+			sanityFetch({
+				query: POSTS_PAGE_QUERY,
+				params: { start, end: start + PAGE_SIZE },
+			}),
+			sanityFetch({ query: POSTS_COUNT_QUERY, stega: false }),
+			getBlogPage(),
+			getBlogPageForMetadata(),
+			getSettingsForMetadata(),
+		]);
 
 	const totalPages = Math.max(1, Math.ceil((total ?? 0) / PAGE_SIZE));
 
@@ -120,8 +145,11 @@ export default async function PostsIndexPage({
 					data={buildPageJsonLd({
 						siteUrl: getSiteUrl(),
 						path: documentPath('post'),
-						name: BLOG_INDEX.title,
-						description: settings?.siteDescription || BLOG_INDEX.description,
+						name: blogMetadata.title,
+						description:
+							blogMetadata.metaDescription ||
+							blogMetadata.description ||
+							settings?.siteDescription,
 						language: SITE_LOCALE.language,
 						homeName: settings?.siteName || 'Home',
 						type: 'CollectionPage',
@@ -131,9 +159,11 @@ export default async function PostsIndexPage({
 			<Container className='py-16'>
 				<header className='mb-12 max-w-2xl'>
 					<h1 className='text-4xl font-semibold tracking-tight text-foreground'>
-						{BLOG_INDEX.title}
+						{blog.title}
 					</h1>
-					<p className='mt-4 text-lg text-muted'>{BLOG_INDEX.description}</p>
+					{blog.description && (
+						<p className='mt-4 text-lg text-muted'>{blog.description}</p>
+					)}
 				</header>
 
 				{posts.length === 0 ? (

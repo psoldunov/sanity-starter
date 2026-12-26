@@ -30,10 +30,13 @@ src/app/(site)/posts/
 
 ### Index — `src/app/(site)/posts/page.tsx`
 
+- The heading, description and SEO fields come from the `blogPage` singleton,
+  **Blog → Settings** in the Studio. See
+  [content model](./content-model.md#blog-page-singleton).
 - `PAGE_SIZE = 9`, defined in the file.
 - `parsePageParam()` turns `?page=` into a 1-based number, defaulting to 1 for
   anything malformed.
-- Two reads issued together with `Promise.all`: `POSTS_PAGE_QUERY` (the slice)
+- The posts are two reads issued together with `Promise.all`: `POSTS_PAGE_QUERY` (the slice)
   and `POSTS_COUNT_QUERY` (the total, `stega: false` — it is a number, not
   display text).
 - **Paging happens in GROQ**, not in the app:

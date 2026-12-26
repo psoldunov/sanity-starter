@@ -1,5 +1,7 @@
 import { NewspaperIcon } from 'lucide-react';
-import { defineField, defineType } from 'sanity';
+import { defineField, defineType, type SlugInputProps } from 'sanity';
+import { documentPath } from '@/lib/links';
+import PrefixedSlugInput from '@/sanity/components/PrefixedSlugInput';
 import defineImage from '@/sanity/schema/constructors/defineImage';
 
 /**
@@ -36,6 +38,11 @@ const post = defineType({
 			group: 'general',
 			description: 'URL segment under /posts — generated from the title',
 			options: { source: 'title', maxLength: 96 },
+			components: {
+				input: (props: SlugInputProps) => (
+					<PrefixedSlugInput {...props} prefix={`${documentPath('post')}/`} />
+				),
+			},
 			validation: (rule) => rule.required(),
 		}),
 		defineField({

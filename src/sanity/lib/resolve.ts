@@ -3,8 +3,8 @@ import { LINKABLE_DOCUMENTS } from '@/config/linkables';
 import { documentPath } from '@/lib/links';
 
 /**
- * Where Presentation shows each document: a page at its route, and every
- * `LINKABLE_DOCUMENTS` type at its public URL.
+ * Where Presentation shows each document: a page at its route, the blog page
+ * at the blog index, and every `LINKABLE_DOCUMENTS` type at its public URL.
  *
  * A page without a route and a linkable document without a slug get no
  * location. A draft has no slug
@@ -22,6 +22,13 @@ export const locations = {
 			const href = doc?.route?.current;
 			return { locations: href ? [{ title: doc?.title, href }] : [] };
 		},
+	}),
+
+	blogPage: defineLocations({
+		select: { title: 'title' },
+		resolve: (doc) => ({
+			locations: [{ title: doc?.title || 'Blog', href: documentPath('post') }],
+		}),
 	}),
 
 	...Object.fromEntries(
@@ -52,6 +59,10 @@ export const locations = {
 };
 
 export const mainDocuments = defineDocuments([
+	{
+		route: documentPath('post'),
+		filter: `_type == "blogPage"`,
+	},
 	...LINKABLE_DOCUMENTS.map(({ type, basePath, slugField }) => ({
 		route: `${basePath}/:slug`,
 		filter: `_type == ${JSON.stringify(type)} && ${slugField} == $slug`,

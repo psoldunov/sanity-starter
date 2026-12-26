@@ -169,10 +169,11 @@ fetcher when the same read happens in both `generateMetadata` and the component.
 [`sanity.config.ts`](../sanity.config.ts) at the repo root, mounted at
 `/admin`:
 
-- **Structure**: Settings (singleton) · Pages · Redirects · Posts. Pages and
-  Redirects are orderable lists from `@sanity/orderable-document-list`; Posts is
-  a plain list sorted newest `publishedAt` first, the order the site uses.
-- **Singletons**: `settings` cannot be created, deleted or duplicated — only
+- **Structure**: Settings (singleton) · Pages · Redirects · Blog. Pages and
+  Redirects are orderable lists from `@sanity/orderable-document-list`. Blog
+  opens its own Settings (the `blogPage` singleton) and Posts, a plain list
+  sorted newest `publishedAt` first, the order the site uses.
+- **Singletons**: `settings` and `blogPage` cannot be created, deleted or duplicated — only
   publish, discard and restore survive.
 - **Read-only types**: add a `_type` to `readOnlyTypes` to strip delete,
   duplicate, publish, unpublish and restore from it.

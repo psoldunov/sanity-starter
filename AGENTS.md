@@ -156,7 +156,7 @@ Schema rules:
 
 **Sanity config** (`sanity.config.ts` — repo root):
 
-- Singleton types: `settings` (no delete/duplicate)
+- Singleton types: `settings`, `blogPage` (no delete/duplicate)
 - Read-only actions filtered via `readOnlyActions` Set
 - Presentation tool `locations` and `mainDocuments` from `src/sanity/lib/resolve.ts`
 
