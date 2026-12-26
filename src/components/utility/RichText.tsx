@@ -28,6 +28,8 @@ const components: PortableTextComponents = {
 		},
 	},
 	marks: {
+		sup: ({ children }) => <sup>{children}</sup>,
+		sub: ({ children }) => <sub>{children}</sub>,
 		link: ({ value, children }) => {
 			const href: string = value?.href ?? '';
 			const target = getTarget(href);

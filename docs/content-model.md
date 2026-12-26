@@ -116,7 +116,7 @@ builder — the deliberate counterpart to `page`. See
 | `publishedAt` | General | datetime | No | Orders the index and supplies the displayed date. Defaults to now. Falls back to `_createdAt` when unset. |
 | `excerpt` | General | text (max 300) | No | Listing summary and meta-description fallback. |
 | `coverImage` | General | image (hotspot) | No | Article header and listing card. |
-| `content` | Content | Portable Text | Yes | The body. Accepts rich-text blocks and `contentImage` images. |
+| `content` | Content | Portable Text | Yes | The body. Accepts rich-text blocks (with superscript and subscript) and `contentImage` images. |
 | `metaTitle` | SEO | string | No | Overrides `title` in search results. |
 | `metaDescription` | SEO | text | No | Overrides `excerpt`. |
 | `ogImage` | SEO | image | No | Overrides `coverImage` for social previews. |

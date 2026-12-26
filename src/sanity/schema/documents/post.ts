@@ -1,6 +1,7 @@
 import { NewspaperIcon } from 'lucide-react';
 import { defineField, defineType } from 'sanity';
 import PostSlugInput from '@/sanity/components/PostSlugInput';
+import { DECORATORS } from '@/sanity/schema/constructors/decorators';
 import defineImage from '@/sanity/schema/constructors/defineImage';
 
 /**
@@ -72,7 +73,7 @@ const post = defineType({
 			group: 'content',
 			description: 'Body of the post',
 			of: [
-				{ type: 'block' },
+				{ type: 'block', marks: { decorators: DECORATORS } },
 				defineImage({
 					name: 'contentImage',
 					title: 'Image',
