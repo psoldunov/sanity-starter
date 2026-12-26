@@ -16,15 +16,18 @@ deleted, only edited and published.
 
 | Field | Group | Type | Required | Purpose |
 | --- | --- | --- | --- | --- |
-| `siteName` | General | string | Yes | Used in `<title>` templates, the Open Graph site name, and as the header fallback when no logo is set. |
+| `siteName` | General | string | Yes | Used in `<title>` templates, as the Open Graph site name, and as the brand text in the header. |
 | `siteDescription` | General | text | Yes | Default meta description, inherited by any page that does not set its own. |
-| `logo` | General | image | No | Shown in the header. Falls back to the site name. Also the organization's logo in the JSON-LD. |
 | `socialLinks` | General | array of URLs | No | The organization's profiles on other sites. Not shown on the page; the JSON-LD lists them as `sameAs`. |
 | `headerMenu` | Navigation | array of `linkWithLabel` | Yes | Main navigation. |
 | `footerNav` | Navigation | array of columns | No | Each column has a `heading` and at least one `linkWithLabel`. |
 | `siteOgImage` | SEO | image | Yes | Default social sharing image for every page and post that does not override it. |
 
-**Developer notes.** Read through `getSettings()` /
+**Developer notes.** Settings have no logo field. A site's logo is part of its design, so it
+goes in [`src/components/layout/Header.tsx`](../src/components/layout/Header.tsx), in place of
+the site name.
+
+Read through `getSettings()` /
 `getSettingsForMetadata()` ([`src/sanity/lib/fetchers.ts`](../src/sanity/lib/fetchers.ts)),
 both `React.cache()`-wrapped because the site layout and `generateMetadata` both
 need them. `SITE_SETTINGS_QUERY` projects link destinations with

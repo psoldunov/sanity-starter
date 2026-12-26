@@ -181,7 +181,7 @@ Two consequences when you extend the types:
 - Derive new prop types through `Fetched<T>`, not from the generated result
   directly.
 - Where a hand-built value must also be accepted — `SmartLinkProps`, which takes
-  `{ href: '/' }` for a logo as readily as a queried link — the type is written
+  `{ href: '/' }` for the site name as readily as a queried link — the type is written
   by hand with `rel` as a plain `string`, because the generated literal union
   does not survive branding.
 

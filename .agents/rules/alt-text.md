@@ -14,7 +14,7 @@ migration across 32 assets and 19 documents to get back to one.
 
 1. Declare the field with `defineImage()` (`src/sanity/schema/constructors/defineImage.ts`). Its
    `fields` hold display data such as a `caption`. Alt text stays out of the schema entirely,
-   inside the image and beside it: no `alt`, `altText`, `menuImageAlt` or `logoAlt` string.
+   inside the image and beside it: no `alt`, `altText` or `menuImageAlt` string.
    `defineImage` throws on an `alt`, `altText` or `alternativeText` sub-field, which fails
    `bun run typegen` and the Studio; a sibling field has no guard but this rule.
 2. Project `asset->` in the fragment. A bare asset reference carries no `altText`.
@@ -26,9 +26,9 @@ migration across 32 assets and 19 documents to get back to one.
 ## The `alt` prop and `decorative`
 
 - `alt` is a fallback for an asset nobody has described yet, filled from data the component
-  already has: the brand name on a header logo, a post's title on its cover. The asset's
-  `altText` overrides it. Source it from a field that means something else (a name, a title),
-  never from a field created to hold alt text.
+  already has, such as a post's title on its cover. The asset's `altText` overrides it. Source it
+  from a field that means something else (a name, a title), never from a field created to hold alt
+  text.
 - `decorative` marks a purely presentational image and is the only way to render an empty alt.
   Without it, `SmartImage` logs `no alt text for …` in development.
 

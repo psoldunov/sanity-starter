@@ -400,6 +400,7 @@ export default function HeroSection(props: SectionProps<'heroSection'>) {
 - Hardcode values that should be configurable
 - Skip error handling
 - Include `@example` blocks in JSDoc
+- Add a logo field to Site Settings, or put the site's logo in the CMS any other way. It was removed on purpose: the logo is code, in `src/components/layout/Header.tsx`, where the starter renders `siteName`. Logos that are page content, such as a wall of client logos, are ordinary section images
 
 ## When Adding Features
 

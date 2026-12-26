@@ -17,10 +17,6 @@ export const SITE_SETTINGS_QUERY = defineQuery(`*[_type == "settings"][0]{
   siteDescription,
   siteOgImage,
   socialLinks,
-  logo {
-    ...,
-    asset->
-  },
   headerMenu[] {
     ...,
     page ${INTERNAL_DESTINATION_PROJECTION}

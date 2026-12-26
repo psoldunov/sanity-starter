@@ -39,8 +39,6 @@ type SiteJsonLdInput = {
 	siteUrl: string;
 	name: string;
 	description?: string | null;
-	/** Absolute URL of the logo, when settings have one. */
-	logoUrl?: string | null;
 	/** The organisation's profiles on other sites. */
 	sameAs?: readonly (string | null | undefined)[] | null;
 	/** BCP 47 language tag, `SITE_LOCALE.language`. */
@@ -80,7 +78,6 @@ type PostJsonLdInput = {
 	language: string;
 	/** The site name: the home breadcrumb, and the post's author and publisher. */
 	siteName: string;
-	logoUrl?: string | null;
 	/** The listing the post sits in, as the middle breadcrumb. */
 	index?: { name: string; path: string };
 };
@@ -157,7 +154,6 @@ export function buildSiteJsonLd({
 	siteUrl,
 	name,
 	description,
-	logoUrl,
 	sameAs,
 	language,
 }: SiteJsonLdInput): JsonLdGraph {
@@ -172,7 +168,6 @@ export function buildSiteJsonLd({
 				name,
 				url: siteUrl,
 				description: description || undefined,
-				logo: imageObject(logoUrl),
 				sameAs: profiles.length ? profiles : undefined,
 			},
 			{
@@ -311,7 +306,6 @@ export function buildPostJsonLd({
 	dateModified,
 	language,
 	siteName,
-	logoUrl,
 	index,
 }: PostJsonLdInput): JsonLdGraph {
 	const url = toAbsoluteUrl(siteUrl, path);
@@ -321,7 +315,6 @@ export function buildPostJsonLd({
 		'@id': organizationId(siteUrl),
 		name: siteName,
 		url: siteUrl,
-		logo: imageObject(logoUrl),
 	};
 	const crumbs = [
 		...(index

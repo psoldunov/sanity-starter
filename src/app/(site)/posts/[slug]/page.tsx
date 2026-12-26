@@ -123,7 +123,6 @@ async function PostJsonLd({ slug }: { slug: string }) {
 				dateModified: post._updatedAt,
 				language: SITE_LOCALE.language,
 				siteName,
-				logoUrl: settings.logo?.asset?.url,
 				index: index && { name: index.label, path: index.path },
 			})}
 		/>

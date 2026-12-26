@@ -187,7 +187,7 @@ export type ResolvedRedirect = {
  * Anything link-shaped that `SmartLink` can resolve.
  *
  * Written by hand rather than derived from `LinkWithLabel` so the component
- * accepts a hand-built link (`{ href: '/' }` for a logo) as readily as a queried
+ * accepts a hand-built link (`{ href: '/' }` for the site name) as readily as a queried
  * one, and so `rel` stays a plain `string` — the generated literal union does
  * not survive stega branding.
  */

@@ -1,8 +1,13 @@
 import { SettingsIcon } from 'lucide-react';
 import { defineArrayMember, defineField, defineType } from 'sanity';
-import defineImage from '../../constructors/defineImage';
 import defineLink from '../../constructors/defineLink';
 
+/**
+ * Site-wide settings, a singleton.
+ *
+ * There is no logo field, on purpose: a site's logo is part of its design and
+ * lives in `src/components/layout/Header.tsx`. Do not add one.
+ */
 const settings = defineType({
 	name: 'settings',
 	title: 'Site Settings',
@@ -39,13 +44,6 @@ const settings = defineType({
 			validation: (rule) =>
 				rule.required().error('Site Description is required'),
 		},
-		defineImage({
-			name: 'logo',
-			title: 'Logo',
-			group: 'general',
-			description:
-				'Shown in the header. Falls back to the site name when not set.',
-		}),
 		defineField({
 			name: 'socialLinks',
 			title: 'Social Profiles',

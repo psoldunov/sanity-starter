@@ -161,7 +161,7 @@ carries two graphs:
 
 | Graph | Built by | Rendered in | Nodes |
 | --- | --- | --- | --- |
-| The site | `buildSiteJsonLd` | `src/app/(site)/layout.tsx`, so every page has it | `Organization` (name, description, logo, `sameAs`) and `WebSite` |
+| The site | `buildSiteJsonLd` | `src/app/(site)/layout.tsx`, so every page has it | `Organization` (name, description, `sameAs`) and `WebSite` |
 | A page | `buildPageJsonLd` | `src/app/(site)/[[...slug]]/page.tsx` | The page as the type its editor picked, plus `FAQPage` when a visible FAQ section has answered questions, and a `BreadcrumbList` below the home page |
 | A post | `buildPostJsonLd` | `src/app/(site)/posts/[slug]/page.tsx` | `BlogPosting`, with the organization as author and publisher, and a `BreadcrumbList` through the blog index |
 
@@ -172,8 +172,6 @@ CMS copy cannot close the `<script>` tag.
 
 Where the site-wide facts come from:
 
-- The organization's logo is the **Logo** field in Site Settings. Google wants it at least 112×112
-  pixels, crawlable, and in a format Google Images supports (SVG is one).
 - `sameAs` lists the **Social Profiles** in Site Settings. They are not shown on the page; they
   tell search engines and agents which accounts belong to the site.
 - `inLanguage` is `SITE_LOCALE.language` in `src/config/index.ts`, which also sets `<html lang>`

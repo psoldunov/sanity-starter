@@ -68,7 +68,6 @@ async function SiteJsonLd() {
 				siteUrl: getSiteUrl(),
 				name: settings.siteName,
 				description: settings.siteDescription,
-				logoUrl: settings.logo?.asset?.url,
 				sameAs: settings.socialLinks,
 				language: SITE_LOCALE.language,
 			})}
@@ -101,11 +100,7 @@ export default async function RootLayout({
 					'flex min-h-dvh flex-col',
 				)}
 			>
-				<Header
-					menu={settings?.headerMenu}
-					logo={settings?.logo}
-					siteName={siteName}
-				/>
+				<Header menu={settings?.headerMenu} siteName={siteName} />
 				<div className='flex-1'>{children}</div>
 				<Footer nav={settings?.footerNav} siteName={siteName} />
 				<SiteJsonLd />
