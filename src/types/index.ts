@@ -241,7 +241,8 @@ export type LinkableDocument = {
 };
 
 /**
- * A static Next route (no backing Sanity document) selectable as a destination.
+ * A static Next route, whose URL no Sanity document holds, selectable as a
+ * destination.
  */
 export type StaticRoute = {
 	/** Human label shown in the picker. */

@@ -103,7 +103,7 @@ has a working blog page before anyone opens the Studio.
 
 ## Post
 
-[`src/sanity/schema/documents/post.tsx`](../src/sanity/schema/documents/post.tsx)
+[`src/sanity/schema/documents/post.ts`](../src/sanity/schema/documents/post.ts)
 
 A blog article, rendered by the templated `/posts` routes rather than by the page
 builder — the deliberate counterpart to `page`. See

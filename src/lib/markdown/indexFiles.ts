@@ -34,8 +34,8 @@ type IndexablePost = DocumentSummary & { slug: Text; llmsListing: Listing };
 type BlogIndex = {
 	title: string;
 	description: Text;
-	metaTitle?: Text;
-	metaDescription?: Text;
+	metaTitle: Text;
+	metaDescription: Text;
 };
 
 /**
@@ -119,13 +119,7 @@ export function indexGroups(
 			entries: [
 				...pick(pageItems, 'listed'),
 				entry(
-					{
-						title: blog.title,
-						metaTitle: blog.metaTitle,
-						metaDescription: blog.metaDescription,
-						llmsSummary: null,
-						excerpt: blog.description,
-					},
+					{ ...blog, llmsSummary: null, excerpt: blog.description },
 					documentPath('post'),
 				),
 			],

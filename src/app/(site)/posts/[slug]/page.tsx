@@ -12,6 +12,7 @@ import { documentPath } from '@/lib/links';
 import { htmlPathToMarkdownPath } from '@/lib/markdown/paths';
 import { stripSiteTitleSuffix } from '@/lib/metadataTitles';
 import { buildPostJsonLd } from '@/lib/structuredData';
+import { firstText } from '@/lib/text';
 import { getSiteUrl } from '@/lib/url';
 import {
 	getBlogPageForMetadata,
@@ -60,14 +61,18 @@ export async function generateMetadata({
 	const siteUrl = getSiteUrl();
 	const path = documentPath('post', slug);
 	const canonicalUrl = `${siteUrl}${path}`;
-	const ogImage = post.ogImage ?? post.coverImage ?? settings?.siteOgImage;
-	const title =
-		stripSiteTitleSuffix(post.metaTitle, siteName) ||
-		stripSiteTitleSuffix(post.title, siteName);
+	const ogImage = getCachedOGImageUrl(
+		post.ogImage,
+		post.coverImage,
+		settings?.siteOgImage,
+	);
+	const title = stripSiteTitleSuffix(post.metaTitle, siteName) ||
+		stripSiteTitleSuffix(post.title, siteName) || { absolute: siteName };
+	const description = firstText(post.metaDescription, post.excerpt);
 
 	return {
 		title,
-		description: post.metaDescription || post.excerpt || undefined,
+		description,
 		robots: post.noIndex ? { index: false, follow: false } : undefined,
 		alternates: {
 			canonical: canonicalUrl,
@@ -79,9 +84,9 @@ export async function generateMetadata({
 			type: 'article',
 			url: canonicalUrl,
 			title,
-			description: post.metaDescription || post.excerpt || undefined,
+			description,
 			publishedTime: post.publishedAt || undefined,
-			images: ogImage ? [getCachedOGImageUrl(ogImage)] : [],
+			images: ogImage ? [ogImage] : [],
 			siteName: settings?.siteName || undefined,
 			locale: SITE_LOCALE.openGraph,
 		},
@@ -116,7 +121,7 @@ async function PostJsonLd({ slug }: { slug: string }) {
 					stripSiteTitleSuffix(post.metaTitle, siteName) ||
 					stripSiteTitleSuffix(post.title, siteName) ||
 					siteName,
-				description: post.metaDescription || post.excerpt,
+				description: firstText(post.metaDescription, post.excerpt),
 				imageUrl: isDereferencedAsset(cover) ? cover.url : undefined,
 				datePublished: post.publishedAt,
 				dateModified: post._updatedAt,

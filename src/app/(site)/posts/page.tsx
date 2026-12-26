@@ -9,6 +9,7 @@ import { documentPath } from '@/lib/links';
 import { htmlPathToMarkdownPath } from '@/lib/markdown/paths';
 import { stripSiteTitleSuffix } from '@/lib/metadataTitles';
 import { buildPageJsonLd } from '@/lib/structuredData';
+import { firstText } from '@/lib/text';
 import { getSiteUrl } from '@/lib/url';
 import {
 	getBlogPage,
@@ -46,17 +47,16 @@ export async function generateMetadata({
 	const base = documentPath('post');
 	const canonical = page !== null && page > 1 ? `${base}?page=${page}` : base;
 	const siteName = settings?.siteName || DEFAULT_SITE_NAME;
-	const ogImage = blog.ogImage ?? settings?.siteOgImage;
+	const ogImage = getCachedOGImageUrl(blog.ogImage, settings?.siteOgImage);
 
 	return {
-		title:
-			stripSiteTitleSuffix(blog.metaTitle, siteName) ||
-			stripSiteTitleSuffix(blog.title, siteName),
-		description:
-			blog.metaDescription ||
-			blog.description ||
-			settings?.siteDescription ||
-			undefined,
+		title: stripSiteTitleSuffix(blog.metaTitle, siteName) ||
+			stripSiteTitleSuffix(blog.title, siteName) || { absolute: siteName },
+		description: firstText(
+			blog.metaDescription,
+			blog.description,
+			settings?.siteDescription,
+		),
 		alternates: {
 			canonical,
 			types:
@@ -67,7 +67,7 @@ export async function generateMetadata({
 					: undefined,
 		},
 		openGraph: {
-			images: ogImage ? [getCachedOGImageUrl(ogImage)] : [],
+			images: ogImage ? [ogImage] : [],
 			siteName: settings?.siteName || undefined,
 			type: 'website',
 			url: canonical,
@@ -146,10 +146,11 @@ export default async function PostsIndexPage({
 						siteUrl: getSiteUrl(),
 						path: documentPath('post'),
 						name: blogMetadata.title,
-						description:
-							blogMetadata.metaDescription ||
-							blogMetadata.description ||
+						description: firstText(
+							blogMetadata.metaDescription,
+							blogMetadata.description,
 							settings?.siteDescription,
+						),
 						language: SITE_LOCALE.language,
 						homeName: settings?.siteName || 'Home',
 						type: 'CollectionPage',

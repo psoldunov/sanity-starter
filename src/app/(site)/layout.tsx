@@ -28,6 +28,7 @@ export const viewport: Viewport = {
  */
 export async function generateMetadata(): Promise<Metadata> {
 	const settings = await getSettingsForMetadata();
+	const ogImage = getCachedOGImageUrl(settings?.siteOgImage);
 
 	return {
 		metadataBase: new URL(getSiteUrl()),
@@ -38,9 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: settings?.siteDescription || '',
 		openGraph: {
 			type: 'website',
-			images: settings?.siteOgImage
-				? [getCachedOGImageUrl(settings.siteOgImage)]
-				: [],
+			images: ogImage ? [ogImage] : [],
 			siteName: settings?.siteName || '',
 			locale: SITE_LOCALE.openGraph,
 		},

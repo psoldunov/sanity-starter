@@ -10,8 +10,10 @@ import {
 	REDIRECT_QUERY,
 	SITE_SETTINGS_QUERY,
 } from '@/sanity/lib/queries';
-import type { ImageInput } from '@/sanity/lib/utils';
-import type { PAGE_QUERY_RESULT } from '@/sanity/types/sanity.types';
+import type {
+	BLOG_PAGE_QUERY_RESULT,
+	PAGE_QUERY_RESULT,
+} from '@/sanity/types/sanity.types';
 
 /**
  * @file Cached read helpers.
@@ -55,24 +57,25 @@ export const getSettingsForMetadata = cache(async () => {
 });
 
 /** The `blogPage` singleton's fields, stega-encoded or not. */
-type BlogPageFields = {
-	title: string;
-	description: string | null;
-	metaTitle: string | null;
-	metaDescription: string | null;
-	ogImage: ImageInput | null;
-};
+type BlogPageFields = NonNullable<BLOG_PAGE_QUERY_RESULT>;
 
 /**
  * Fills in the blog index's copy from `BLOG_INDEX` while the singleton is
  * unpublished. Once it exists, an empty description stays empty: the editor
- * cleared it. A draft can still lack the required title.
+ * cleared it. A draft can still lack the required title, and a title of only
+ * spaces passes validation. The title is returned untrimmed, because trimming
+ * can cut its stega characters.
  *
  * @param blog - The singleton, or `null` before it is published.
  * @returns The fields, with a title in every case.
  */
 function withBlogDefaults(blog: BlogPageFields | null): BlogPageFields {
-	if (blog) return { ...blog, title: blog.title || BLOG_INDEX.title };
+	if (blog) {
+		return {
+			...blog,
+			title: blog.title?.trim() ? blog.title : BLOG_INDEX.title,
+		};
+	}
 
 	return {
 		title: BLOG_INDEX.title,

@@ -79,7 +79,7 @@ type PostJsonLdInput = {
 	/** The site name: the home breadcrumb, and the post's author and publisher. */
 	siteName: string;
 	/** The listing the post sits in, as the middle breadcrumb. */
-	index?: { name: string; path: string };
+	index: { name: string; path: string };
 };
 
 const CONTEXT = 'https://schema.org';
@@ -115,16 +115,6 @@ function websiteId(siteUrl: string): string {
  */
 function idBase(siteUrl: string, path: string): string {
 	return path === '/' ? `${siteUrl}/` : toAbsoluteUrl(siteUrl, path);
-}
-
-/**
- * An image as a schema.org `ImageObject`.
- *
- * @param url - The image URL.
- * @returns The node, or `undefined` without a URL.
- */
-function imageObject(url: string | null | undefined): JsonLdNode | undefined {
-	return url ? { '@type': 'ImageObject', url } : undefined;
 }
 
 /**
@@ -271,7 +261,9 @@ export function buildPageJsonLd({
 		dateModified: dateModified || undefined,
 		isPartOf: { '@id': websiteId(siteUrl) },
 		about: isHome ? { '@id': organizationId(siteUrl) } : undefined,
-		primaryImageOfPage: imageObject(imageUrl),
+		primaryImageOfPage: imageUrl
+			? { '@type': 'ImageObject', url: imageUrl }
+			: undefined,
 		breadcrumb: isHome ? undefined : { '@id': breadcrumbId },
 		mainEntity: questions.length ? questions : undefined,
 	};
@@ -317,9 +309,7 @@ export function buildPostJsonLd({
 		url: siteUrl,
 	};
 	const crumbs = [
-		...(index
-			? [{ name: index.name, url: toAbsoluteUrl(siteUrl, index.path) }]
-			: []),
+		{ name: index.name, url: toAbsoluteUrl(siteUrl, index.path) },
 		{ name: headline, url },
 	];
 

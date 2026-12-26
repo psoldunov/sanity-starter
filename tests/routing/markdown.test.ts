@@ -29,7 +29,7 @@ describe('markdown paths', () => {
 
 describe('llms.txt listing', () => {
 	const summary = { title: 'T', metaTitle: null, metaDescription: null };
-	const blog = { title: 'Blog', description: null };
+	const blog = { ...summary, title: 'Blog', description: null };
 
 	test('groups documents by their listing, defaulting to listed', () => {
 		const groups = indexGroups(

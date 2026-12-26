@@ -1,4 +1,5 @@
 import { defineDocuments, defineLocations } from 'sanity/presentation';
+import { BLOG_INDEX } from '@/config';
 import { LINKABLE_DOCUMENTS } from '@/config/linkables';
 import { documentPath } from '@/lib/links';
 
@@ -27,7 +28,9 @@ export const locations = {
 	blogPage: defineLocations({
 		select: { title: 'title' },
 		resolve: (doc) => ({
-			locations: [{ title: doc?.title || 'Blog', href: documentPath('post') }],
+			locations: [
+				{ title: doc?.title || BLOG_INDEX.title, href: documentPath('post') },
+			],
 		}),
 	}),
 

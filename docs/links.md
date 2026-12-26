@@ -87,8 +87,8 @@ Each `LINKABLE_DOCUMENTS` entry drives four things at once:
    [`src/config/index.ts`](../src/config/index.ts), which stops a CMS page
    claiming `/posts/*` and silently shadowing a real route
 
-`STATIC_ROUTES` lists routes implemented under `src/app` with no document
-behind them, so editors can pick them from the same control.
+`STATIC_ROUTES` lists routes under `src/app` whose URL is set in code instead of
+in a document, so editors can pick them from the same control.
 
 One limitation worth knowing: the picker loads matching documents and filters
 client-side, capped by `MAX_DESTINATION_OPTIONS` in
