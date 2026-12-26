@@ -149,6 +149,9 @@ Schema rules:
   (`src/sanity/schema/constructors/listHelpers.ts`)
 - Conditional visibility via `hidden: ({ parent }) => !!parent?.otherField`
 - Orderable lists via `@sanity/orderable-document-list`
+- No `initialValue` on the fields of an optional object. Sanity can create the object when it
+  initializes them, and its required fields then block publishing a slot nobody used. Set the
+  default in the renderer (`value?.flag ?? true`, so an explicit `false` stays false)
 
 ## Sanity Patterns
 
