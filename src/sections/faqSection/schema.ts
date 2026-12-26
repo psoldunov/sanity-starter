@@ -1,5 +1,6 @@
 import { CircleHelpIcon } from 'lucide-react';
 import defineSection from '@/sanity/schema/constructors/defineSection';
+import { countLabel } from '@/sanity/schema/constructors/listHelpers';
 
 /**
  * Questions and answers. Besides rendering them, the page's JSON-LD turns a
@@ -68,10 +69,9 @@ const faqSection = defineSection({
 		 * @returns The heading and the question count.
 		 */
 		prepare({ heading, items }) {
-			const count = Array.isArray(items) ? items.length : 0;
 			return {
 				title: heading,
-				subtitle: `${count} ${count === 1 ? 'question' : 'questions'}`,
+				subtitle: countLabel(items, 'question'),
 			};
 		},
 	},

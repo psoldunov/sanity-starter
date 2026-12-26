@@ -1,6 +1,7 @@
 import { GridIcon } from 'lucide-react';
 import defineImage from '@/sanity/schema/constructors/defineImage';
 import defineSection from '@/sanity/schema/constructors/defineSection';
+import { countLabel } from '@/sanity/schema/constructors/listHelpers';
 
 const cardsSection = defineSection({
 	name: 'cardsSection',
@@ -59,7 +60,7 @@ const cardsSection = defineSection({
 		prepare({ heading, cards }) {
 			return {
 				title: heading,
-				subtitle: cards ? `${cards.length} cards` : undefined,
+				subtitle: countLabel(cards, 'card'),
 			};
 		},
 	},
