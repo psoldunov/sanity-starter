@@ -9,6 +9,7 @@ import { stripSiteTitleSuffix } from '@/lib/metadataTitles';
 import { resolveRedirect } from '@/lib/redirects';
 import { hasDynamicParams, normalizeSlug, splitSlug } from '@/lib/slug';
 import { buildPageJsonLd } from '@/lib/structuredData';
+import { firstText } from '@/lib/text';
 import { getSiteUrl, toAbsoluteUrl } from '@/lib/url';
 import {
 	getPage,
@@ -61,13 +62,12 @@ export async function generateMetadata({
 	const siteName = settings?.siteName || DEFAULT_SITE_NAME;
 	const siteUrl = getSiteUrl();
 	const canonicalUrl = toAbsoluteUrl(siteUrl, currentPath);
-	const ogImage = page.ogImage ?? settings?.siteOgImage;
+	const ogImage = getCachedOGImageUrl(page.ogImage, settings?.siteOgImage);
 
 	return {
-		title:
-			stripSiteTitleSuffix(page.metaTitle, siteName) ||
-			stripSiteTitleSuffix(page.title, siteName),
-		description: page.metaDescription || settings?.siteDescription || undefined,
+		title: stripSiteTitleSuffix(page.metaTitle, siteName) ||
+			stripSiteTitleSuffix(page.title, siteName) || { absolute: siteName },
+		description: firstText(page.metaDescription, settings?.siteDescription),
 		robots: page.noIndex ? { index: false, follow: false } : undefined,
 		alternates: {
 			canonical: canonicalUrl,
@@ -78,7 +78,7 @@ export async function generateMetadata({
 					},
 		},
 		openGraph: {
-			images: ogImage ? [getCachedOGImageUrl(ogImage)] : [],
+			images: ogImage ? [ogImage] : [],
 			siteName: settings?.siteName || undefined,
 			type: 'website',
 			url: canonicalUrl,
@@ -107,7 +107,7 @@ async function PageJsonLd({ slug }: { slug: string }) {
 	if (!page || !siteName) return null;
 
 	const siteUrl = getSiteUrl();
-	const ogImage = page.ogImage ?? settings.siteOgImage;
+	const ogImage = getCachedOGImageUrl(page.ogImage, settings.siteOgImage);
 	const faqs = (page.sections ?? []).flatMap((section) =>
 		section._type === 'faqSection' && !section.hidden
 			? (section.items ?? [])
@@ -125,10 +125,8 @@ async function PageJsonLd({ slug }: { slug: string }) {
 						: stripSiteTitleSuffix(page.title, siteName) ||
 							stripSiteTitleSuffix(page.metaTitle, siteName) ||
 							siteName,
-				description: page.metaDescription || settings.siteDescription,
-				imageUrl: ogImage
-					? `${siteUrl}${getCachedOGImageUrl(ogImage)}`
-					: undefined,
+				description: firstText(page.metaDescription, settings.siteDescription),
+				imageUrl: ogImage && `${siteUrl}${ogImage}`,
 				language: SITE_LOCALE.language,
 				homeName: siteName,
 				faqs,

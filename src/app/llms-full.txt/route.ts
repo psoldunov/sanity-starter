@@ -10,6 +10,7 @@ import { getSiteUrl } from '@/lib/url';
 import {
 	getIndexablePages,
 	getIndexablePosts,
+	getPublishedBlogPage,
 	getPublishedPage,
 	getPublishedPost,
 	getPublishedSettings,
@@ -31,9 +32,10 @@ export const dynamic = 'force-static';
  * @returns The file, as `text/plain`.
  */
 export async function GET() {
-	const [pages, posts, settings] = await Promise.all([
+	const [pages, posts, blog, settings] = await Promise.all([
 		getIndexablePages(),
 		getIndexablePosts(),
+		getPublishedBlogPage(),
 		getPublishedSettings(),
 	]);
 
@@ -58,7 +60,7 @@ export async function GET() {
 	const listedPosts = posts.filter(({ llmsListing }) => isListed(llmsListing));
 	const documents = [
 		...(listedPosts.length
-			? [blogIndexMarkdown(listedPosts, context.siteUrl)]
+			? [blogIndexMarkdown(blog, listedPosts, context.siteUrl)]
 			: []),
 		...fullPages.flatMap((page) =>
 			page ? [pageToMarkdown(page, context)] : [],

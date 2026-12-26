@@ -39,8 +39,6 @@ type SiteJsonLdInput = {
 	siteUrl: string;
 	name: string;
 	description?: string | null;
-	/** Absolute URL of the logo, when settings have one. */
-	logoUrl?: string | null;
 	/** The organisation's profiles on other sites. */
 	sameAs?: readonly (string | null | undefined)[] | null;
 	/** BCP 47 language tag, `SITE_LOCALE.language`. */
@@ -80,9 +78,8 @@ type PostJsonLdInput = {
 	language: string;
 	/** The site name: the home breadcrumb, and the post's author and publisher. */
 	siteName: string;
-	logoUrl?: string | null;
 	/** The listing the post sits in, as the middle breadcrumb. */
-	index?: { name: string; path: string };
+	index: { name: string; path: string };
 };
 
 const CONTEXT = 'https://schema.org';
@@ -121,16 +118,6 @@ function idBase(siteUrl: string, path: string): string {
 }
 
 /**
- * An image as a schema.org `ImageObject`.
- *
- * @param url - The image URL.
- * @returns The node, or `undefined` without a URL.
- */
-function imageObject(url: string | null | undefined): JsonLdNode | undefined {
-	return url ? { '@type': 'ImageObject', url } : undefined;
-}
-
-/**
  * Serialises a JSON-LD document for an inline `<script>`.
  *
  * SECURITY: the graph carries CMS copy, and `JSON.stringify` does not escape
@@ -157,7 +144,6 @@ export function buildSiteJsonLd({
 	siteUrl,
 	name,
 	description,
-	logoUrl,
 	sameAs,
 	language,
 }: SiteJsonLdInput): JsonLdGraph {
@@ -172,7 +158,6 @@ export function buildSiteJsonLd({
 				name,
 				url: siteUrl,
 				description: description || undefined,
-				logo: imageObject(logoUrl),
 				sameAs: profiles.length ? profiles : undefined,
 			},
 			{
@@ -276,7 +261,9 @@ export function buildPageJsonLd({
 		dateModified: dateModified || undefined,
 		isPartOf: { '@id': websiteId(siteUrl) },
 		about: isHome ? { '@id': organizationId(siteUrl) } : undefined,
-		primaryImageOfPage: imageObject(imageUrl),
+		primaryImageOfPage: imageUrl
+			? { '@type': 'ImageObject', url: imageUrl }
+			: undefined,
 		breadcrumb: isHome ? undefined : { '@id': breadcrumbId },
 		mainEntity: questions.length ? questions : undefined,
 	};
@@ -311,7 +298,6 @@ export function buildPostJsonLd({
 	dateModified,
 	language,
 	siteName,
-	logoUrl,
 	index,
 }: PostJsonLdInput): JsonLdGraph {
 	const url = toAbsoluteUrl(siteUrl, path);
@@ -321,12 +307,9 @@ export function buildPostJsonLd({
 		'@id': organizationId(siteUrl),
 		name: siteName,
 		url: siteUrl,
-		logo: imageObject(logoUrl),
 	};
 	const crumbs = [
-		...(index
-			? [{ name: index.name, url: toAbsoluteUrl(siteUrl, index.path) }]
-			: []),
+		{ name: index.name, url: toAbsoluteUrl(siteUrl, index.path) },
 		{ name: headline, url },
 	];
 

@@ -75,6 +75,11 @@ Add `SANITY_API_READ_TOKEN` if you want draft mode and live preview locally.
 Every variable is documented in [configuration](./configuration.md) — including
 which ones are secret and must never carry a `NEXT_PUBLIC_` prefix.
 
+If you use [Ensemblr](https://www.ensemblr.dev), delete the `[infisical]` block at
+the end of `.ensemblr/settings.toml` before you open the project in it. The block
+points at the starter's own secrets. Link your own Infisical project in its place,
+or leave it out.
+
 ## 4. Run the dev server
 
 ```bash

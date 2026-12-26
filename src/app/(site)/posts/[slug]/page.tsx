@@ -6,15 +6,16 @@ import JsonLd from '@/components/utility/JsonLd';
 import RichText from '@/components/utility/RichText';
 import SmartImage from '@/components/utility/SmartImage';
 import { DEFAULT_SITE_NAME, SITE_LOCALE } from '@/config';
-import { STATIC_ROUTES } from '@/config/linkables';
 import { formatPostDate } from '@/lib/date';
 import { isDereferencedAsset } from '@/lib/image';
 import { documentPath } from '@/lib/links';
 import { htmlPathToMarkdownPath } from '@/lib/markdown/paths';
 import { stripSiteTitleSuffix } from '@/lib/metadataTitles';
 import { buildPostJsonLd } from '@/lib/structuredData';
+import { firstText } from '@/lib/text';
 import { getSiteUrl } from '@/lib/url';
 import {
+	getBlogPageForMetadata,
 	getPost,
 	getPostForMetadata,
 	getSettingsForMetadata,
@@ -60,14 +61,18 @@ export async function generateMetadata({
 	const siteUrl = getSiteUrl();
 	const path = documentPath('post', slug);
 	const canonicalUrl = `${siteUrl}${path}`;
-	const ogImage = post.ogImage ?? post.coverImage ?? settings?.siteOgImage;
-	const title =
-		stripSiteTitleSuffix(post.metaTitle, siteName) ||
-		stripSiteTitleSuffix(post.title, siteName);
+	const ogImage = getCachedOGImageUrl(
+		post.ogImage,
+		post.coverImage,
+		settings?.siteOgImage,
+	);
+	const title = stripSiteTitleSuffix(post.metaTitle, siteName) ||
+		stripSiteTitleSuffix(post.title, siteName) || { absolute: siteName };
+	const description = firstText(post.metaDescription, post.excerpt);
 
 	return {
 		title,
-		description: post.metaDescription || post.excerpt || undefined,
+		description,
 		robots: post.noIndex ? { index: false, follow: false } : undefined,
 		alternates: {
 			canonical: canonicalUrl,
@@ -79,9 +84,9 @@ export async function generateMetadata({
 			type: 'article',
 			url: canonicalUrl,
 			title,
-			description: post.metaDescription || post.excerpt || undefined,
+			description,
 			publishedTime: post.publishedAt || undefined,
-			images: ogImage ? [getCachedOGImageUrl(ogImage)] : [],
+			images: ogImage ? [ogImage] : [],
 			siteName: settings?.siteName || undefined,
 			locale: SITE_LOCALE.openGraph,
 		},
@@ -97,16 +102,15 @@ export async function generateMetadata({
  * @returns The post's JSON-LD, or `null` without a post or a site name.
  */
 async function PostJsonLd({ slug }: { slug: string }) {
-	const [post, settings] = await Promise.all([
+	const [post, blog, settings] = await Promise.all([
 		getPostForMetadata(slug),
+		getBlogPageForMetadata(),
 		getSettingsForMetadata(),
 	]);
 	const siteName = settings?.siteName;
 	if (!post || !siteName) return null;
 
 	const cover = post.coverImage?.asset;
-	const indexPath = documentPath('post');
-	const index = STATIC_ROUTES.find((route) => route.path === indexPath);
 
 	return (
 		<JsonLd
@@ -117,14 +121,13 @@ async function PostJsonLd({ slug }: { slug: string }) {
 					stripSiteTitleSuffix(post.metaTitle, siteName) ||
 					stripSiteTitleSuffix(post.title, siteName) ||
 					siteName,
-				description: post.metaDescription || post.excerpt,
+				description: firstText(post.metaDescription, post.excerpt),
 				imageUrl: isDereferencedAsset(cover) ? cover.url : undefined,
 				datePublished: post.publishedAt,
 				dateModified: post._updatedAt,
 				language: SITE_LOCALE.language,
 				siteName,
-				logoUrl: settings.logo?.asset?.url,
-				index: index && { name: index.label, path: index.path },
+				index: { name: blog.title, path: documentPath('post') },
 			})}
 		/>
 	);

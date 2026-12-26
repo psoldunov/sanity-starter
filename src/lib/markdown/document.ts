@@ -14,6 +14,7 @@ import {
 	sectionToMarkdown,
 } from '@/lib/markdown/sections';
 import { stripSiteTitleSuffix } from '@/lib/metadataTitles';
+import { firstText } from '@/lib/text';
 import { toAbsoluteUrl } from '@/lib/url';
 import type { PublishedPage, PublishedPost } from '@/types';
 
@@ -75,10 +76,12 @@ export function documentDescription(
 	siteDescription: string | null | undefined,
 ): string {
 	return inline(
-		document.llmsSummary ||
-			document.metaDescription ||
-			document.excerpt ||
+		firstText(
+			document.llmsSummary,
+			document.metaDescription,
+			document.excerpt,
 			siteDescription,
+		),
 	);
 }
 

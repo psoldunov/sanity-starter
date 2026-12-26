@@ -29,6 +29,7 @@ describe('markdown paths', () => {
 
 describe('llms.txt listing', () => {
 	const summary = { title: 'T', metaTitle: null, metaDescription: null };
+	const blog = { ...summary, title: 'Blog', description: null };
 
 	test('groups documents by their listing, defaulting to listed', () => {
 		const groups = indexGroups(
@@ -55,7 +56,7 @@ describe('llms.txt listing', () => {
 					llmsListing: 'listed',
 				},
 			],
-			{ siteUrl: 'https://example.com', siteName: 'Acme' },
+			{ blog, siteUrl: 'https://example.com', siteName: 'Acme' },
 		);
 		const urls = Object.fromEntries(
 			groups.map((group) => [group.title, group.entries.map((e) => e.url)]),
@@ -89,7 +90,7 @@ describe('llms.txt listing', () => {
 				},
 			],
 			[],
-			{ siteUrl: 'https://example.com', siteName: 'Acme' },
+			{ blog, siteUrl: 'https://example.com', siteName: 'Acme' },
 		);
 
 		expect(groups[0]?.entries.map((e) => e.title).slice(0, 2)).toEqual([

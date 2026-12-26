@@ -1,6 +1,8 @@
 import { cache } from 'react';
+import { BLOG_INDEX } from '@/config';
 import { sanityFetch } from '@/sanity/lib/live';
 import {
+	BLOG_PAGE_QUERY,
 	LLM_PAGES_QUERY,
 	LLM_POSTS_QUERY,
 	PAGE_QUERY,
@@ -8,7 +10,10 @@ import {
 	REDIRECT_QUERY,
 	SITE_SETTINGS_QUERY,
 } from '@/sanity/lib/queries';
-import type { PAGE_QUERY_RESULT } from '@/sanity/types/sanity.types';
+import type {
+	BLOG_PAGE_QUERY_RESULT,
+	PAGE_QUERY_RESULT,
+} from '@/sanity/types/sanity.types';
 
 /**
  * @file Cached read helpers.
@@ -49,6 +54,58 @@ export const getSettingsForMetadata = cache(async () => {
 		stega: false,
 	});
 	return data;
+});
+
+/** The `blogPage` singleton's fields, stega-encoded or not. */
+type BlogPageFields = NonNullable<BLOG_PAGE_QUERY_RESULT>;
+
+/**
+ * Fills in the blog index's copy from `BLOG_INDEX` while the singleton is
+ * unpublished. Once it exists, an empty description stays empty: the editor
+ * cleared it. A draft can still lack the required title, and a title of only
+ * spaces passes validation. The title is returned untrimmed, because trimming
+ * can cut its stega characters.
+ *
+ * @param blog - The singleton, or `null` before it is published.
+ * @returns The fields, with a title in every case.
+ */
+function withBlogDefaults(blog: BlogPageFields | null): BlogPageFields {
+	if (blog) {
+		return {
+			...blog,
+			title: blog.title?.trim() ? blog.title : BLOG_INDEX.title,
+		};
+	}
+
+	return {
+		title: BLOG_INDEX.title,
+		description: BLOG_INDEX.description,
+		metaTitle: null,
+		metaDescription: null,
+		ogImage: null,
+	};
+}
+
+/** The blog index's copy for rendering. Stega-encoded in draft mode. */
+export const getBlogPage = cache(async () => {
+	const { data } = await sanityFetch({ query: BLOG_PAGE_QUERY });
+	return withBlogDefaults(data);
+});
+
+/** The blog index's copy for `<head>` and JSON-LD. Never stega-encoded. */
+export const getBlogPageForMetadata = cache(async () => {
+	const { data } = await sanityFetch({ query: BLOG_PAGE_QUERY, stega: false });
+	return withBlogDefaults(data);
+});
+
+/** The blog index's published copy, for its markdown and the index files. */
+export const getPublishedBlogPage = cache(async () => {
+	const { data } = await sanityFetch({
+		query: BLOG_PAGE_QUERY,
+		stega: false,
+		perspective: 'published',
+	});
+	return withBlogDefaults(data);
 });
 
 /**

@@ -30,6 +30,14 @@ type IndexablePage = DocumentSummary & { route: Text; llmsListing: Listing };
 /** A post as `LLM_POSTS_QUERY` returns it. */
 type IndexablePost = DocumentSummary & { slug: Text; llmsListing: Listing };
 
+/** The blog index's own copy, as `getPublishedBlogPage` returns it. */
+type BlogIndex = {
+	title: string;
+	description: Text;
+	metaTitle: Text;
+	metaDescription: Text;
+};
+
 /**
  * Whether a document appears in the index files at all. An unlisted document
  * keeps its markdown; it is only left out of the lists.
@@ -57,6 +65,7 @@ export function isListed(listing: Listing): boolean {
  *
  * @param pages - The indexable pages.
  * @param posts - The indexable posts.
+ * @param options.blog - The blog index's copy; it is listed with the pages.
  * @param options.siteUrl - The site origin, without a trailing slash.
  * @param options.siteName - The site name, which is cut from entry titles.
  * @param options.siteDescription - The fallback for a document with none of its own.
@@ -66,10 +75,16 @@ export function indexGroups(
 	pages: IndexablePage[],
 	posts: IndexablePost[],
 	{
+		blog,
 		siteUrl,
 		siteName,
 		siteDescription,
-	}: { siteUrl: string; siteName: string; siteDescription?: string | null },
+	}: {
+		blog: BlogIndex;
+		siteUrl: string;
+		siteName: string;
+		siteDescription?: string | null;
+	},
 ): IndexGroup[] {
 	const entry = (document: DocumentSummary, path: string) => ({
 		title: documentTitle(document, path, siteName),
@@ -103,11 +118,10 @@ export function indexGroups(
 			title: 'Pages',
 			entries: [
 				...pick(pageItems, 'listed'),
-				{
-					title: BLOG_INDEX.title,
-					url: siteUrl + htmlPathToMarkdownPath(documentPath('post')),
-					description: BLOG_INDEX.description,
-				},
+				entry(
+					{ ...blog, llmsSummary: null, excerpt: blog.description },
+					documentPath('post'),
+				),
 			],
 		},
 		{ title: 'Posts', entries: pick(postItems, 'listed') },
@@ -123,11 +137,13 @@ export function indexGroups(
  * indexable post is in it whatever its `llmsListing`, which decides only the
  * index files; each reads as its title and excerpt, as on its card.
  *
+ * @param blog - The blog index's copy.
  * @param posts - Indexable posts, newest first.
  * @param siteUrl - The site origin.
  * @returns The blog index markdown.
  */
 export function blogIndexMarkdown(
+	blog: BlogIndex,
 	posts: IndexablePost[],
 	siteUrl: string,
 ): string {
@@ -142,8 +158,8 @@ export function blogIndexMarkdown(
 	});
 
 	return blocks(
-		heading(1, BLOG_INDEX.title),
-		BLOG_INDEX.description,
+		heading(1, blog.title),
+		inline(blog.description),
 		entries.length ? bulletList(entries) : BLOG_INDEX.empty,
 	);
 }

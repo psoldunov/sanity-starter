@@ -24,6 +24,9 @@ before you touch it:
 - @.agents/rules/alt-text.md — image alt text is the asset's `altText` in the media library, and
   no schema declares an alt field of its own. Read it before adding an image field or rendering an
   image.
+- @.agents/rules/infisical.md — the Infisical link: a new project created from this starter inherits
+  the starter's `[infisical]` block in `.ensemblr/settings.toml`. Delete it before running anything
+  there.
 
 Agent skills live in `.agents/skills/` (symlinked into `.claude/skills/`) and are verbatim upstream
 copies — see [`.agents/skills/README.md`](.agents/skills/README.md) before editing one.
@@ -153,7 +156,7 @@ Schema rules:
 
 **Sanity config** (`sanity.config.ts` — repo root):
 
-- Singleton types: `settings` (no delete/duplicate)
+- Singleton types: `settings`, `blogPage` (no delete/duplicate)
 - Read-only actions filtered via `readOnlyActions` Set
 - Presentation tool `locations` and `mainDocuments` from `src/sanity/lib/resolve.ts`
 
@@ -400,6 +403,7 @@ export default function HeroSection(props: SectionProps<'heroSection'>) {
 - Hardcode values that should be configurable
 - Skip error handling
 - Include `@example` blocks in JSDoc
+- Add a logo field to Site Settings, or put the site's logo in the CMS any other way. It was removed on purpose: the logo is code, in `src/components/layout/Header.tsx`, where the starter renders `siteName`. Logos that are page content, such as a wall of client logos, are ordinary section images
 
 ## When Adding Features
 
@@ -416,3 +420,21 @@ export default function HeroSection(props: SectionProps<'heroSection'>) {
 4. Small, focused changes with clear intent
 5. Verify code works as expected
 6. Passes Biome formatting / lint
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

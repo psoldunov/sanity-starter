@@ -17,10 +17,6 @@ export const SITE_SETTINGS_QUERY = defineQuery(`*[_type == "settings"][0]{
   siteDescription,
   siteOgImage,
   socialLinks,
-  logo {
-    ...,
-    asset->
-  },
   headerMenu[] {
     ...,
     page ${INTERNAL_DESTINATION_PROJECTION}
@@ -139,6 +135,15 @@ export const POSTS_PAGE_QUERY =
     ...,
     asset->
   }
+}`);
+
+/** The blog index's copy and SEO fields, from the `blogPage` singleton. */
+export const BLOG_PAGE_QUERY = defineQuery(`*[_type == "blogPage"][0]{
+  title,
+  description,
+  metaTitle,
+  metaDescription,
+  ogImage
 }`);
 
 /** Total post count, for pagination controls. */

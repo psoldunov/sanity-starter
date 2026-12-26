@@ -1,5 +1,6 @@
 import { NewspaperIcon } from 'lucide-react';
 import { defineField, defineType } from 'sanity';
+import PostSlugInput from '@/sanity/components/PostSlugInput';
 import defineImage from '@/sanity/schema/constructors/defineImage';
 
 /**
@@ -36,6 +37,7 @@ const post = defineType({
 			group: 'general',
 			description: 'URL segment under /posts — generated from the title',
 			options: { source: 'title', maxLength: 96 },
+			components: { input: PostSlugInput },
 			validation: (rule) => rule.required(),
 		}),
 		defineField({

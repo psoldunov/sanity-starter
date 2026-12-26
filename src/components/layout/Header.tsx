@@ -1,12 +1,10 @@
 import Container from '@/components/layout/Container';
 import MobileMenu from '@/components/layout/MobileMenu';
 import NavLink from '@/components/layout/NavLink';
-import SmartImage from '@/components/utility/SmartImage';
-import type { NavLinkItem, SiteSettings } from '@/types';
+import type { NavLinkItem } from '@/types';
 
 type HeaderProps = {
 	menu?: NavLinkItem[] | null;
-	logo?: SiteSettings['logo'];
 	siteName: string;
 };
 
@@ -21,11 +19,10 @@ type HeaderProps = {
  * click.
  *
  * @param props.menu - Header links from site settings.
- * @param props.logo - Optional logo image; the site name is used when absent.
- * @param props.siteName - Site name, used as the brand text and logo alt.
+ * @param props.siteName - Site name, used as the brand text.
  * @returns The site header element.
  */
-export default function Header({ menu, logo, siteName }: HeaderProps) {
+export default function Header({ menu, siteName }: HeaderProps) {
 	const links = menu ?? [];
 
 	return (
@@ -42,17 +39,7 @@ export default function Header({ menu, logo, siteName }: HeaderProps) {
 						link={{ href: '/' }}
 						className='flex shrink-0 items-center gap-2 text-lg font-semibold tracking-tight text-foreground'
 					>
-						{logo?.asset ? (
-							<SmartImage
-								image={logo}
-								height={32}
-								sizes='160px'
-								alt={siteName}
-								className='h-8 w-auto'
-							/>
-						) : (
-							siteName
-						)}
+						{siteName}
 					</NavLink>
 
 					<ul className='ml-auto hidden items-center gap-6 md:flex'>

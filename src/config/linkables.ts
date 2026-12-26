@@ -8,9 +8,9 @@ import type { LinkableDocument, StaticRoute } from '@/types';
  *   linkable via its `route`) that can be picked as a destination. Each maps a
  *   document type to the URL prefix its slug lives under, plus the fields the
  *   Studio picker shows. Add an entry to make a new document type linkable.
- * - `STATIC_ROUTES`: routes implemented directly in Next (no backing Sanity
- *   document). Add the routes you create under `src/app` here so they show up in
- *   the picker.
+ * - `STATIC_ROUTES`: routes implemented directly in Next, whose URL comes from
+ *   code rather than from a Sanity document. Add the routes you create under
+ *   `src/app` here so they show up in the picker.
  *
  * `PROTECTED_ROUTE_PATTERNS` in `src/config/index.ts` derives from
  * `LINKABLE_DOCUMENTS`, so adding an entry here also stops a CMS page from
@@ -43,7 +43,8 @@ export const LINKABLE_DOCUMENTS: readonly LinkableDocument[] = [
 ];
 
 /**
- * Routes implemented in Next (under `src/app`) that have no Sanity document.
+ * Routes implemented in Next (under `src/app`) whose URL no Sanity document
+ * holds. A singleton can still supply the copy, as `blogPage` does for `/posts`.
  * Add new static pages here so editors can pick them as link destinations.
  */
 export const STATIC_ROUTES: readonly StaticRoute[] = [

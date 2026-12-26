@@ -16,23 +16,23 @@ import type {
 
 const builder = createImageUrlBuilder(sanityClient);
 
+/** An image field as Sanity TypeGen describes it, with an optional `asset`. */
+type ImageField = {
+	/**
+	 * Either an unresolved reference, or a full asset when the query
+	 * dereferenced it with `asset->` — post cover images do the latter.
+	 */
+	asset?: SanityImageAssetReference | SanityImageAsset | null;
+	crop?: SanityImageCrop | null;
+	hotspot?: SanityImageHotspot | null;
+	_type?: string;
+};
+
 /**
- * Union of project-level image shapes accepted by `urlFor` and
- * `getCachedOGImageUrl`. Covers both the strict library source type and
- * the looser shape produced by Sanity TypeGen (optional `asset`).
+ * Union of project-level image shapes accepted by `urlFor`. Covers both the
+ * strict library source type and the looser TypeGen shape.
  */
-export type ImageInput =
-	| SanityImageSource
-	| {
-			/**
-			 * Either an unresolved reference, or a full asset when the query
-			 * dereferenced it with `asset->` — post cover images do the latter.
-			 */
-			asset?: SanityImageAssetReference | SanityImageAsset | null;
-			crop?: SanityImageCrop | null;
-			hotspot?: SanityImageHotspot | null;
-			_type?: string;
-	  };
+export type ImageInput = SanityImageSource | ImageField;
 
 /**
  * Union of project-level file shapes accepted by `getSanityFileUrl`.
@@ -69,10 +69,19 @@ export default function urlFor(source: ImageInput) {
  * Generates a cached OG image URL using Next.js image optimization.
  * Routes the Sanity CDN URL through `/_next/image` so Next caches/optimizes it.
  *
- * @param image - The Sanity image source to optimize for OG dimensions
- * @returns A `/_next/image` URL pointing at the optimized OG image
+ * An image field can hold an object with no asset, such as after a failed
+ * upload. The URL builder throws on one, so it is skipped like an empty field.
+ *
+ * @param images - Image fields, in order of preference
+ * @returns A `/_next/image` URL for the first image that has an asset, or
+ * `undefined` when none has
  */
-export function getCachedOGImageUrl(image: ImageInput): string {
+export function getCachedOGImageUrl(
+	...images: (ImageField | null | undefined)[]
+): string | undefined {
+	const image = images.find((candidate) => candidate?.asset);
+	if (!image) return undefined;
+
 	const sanityImageUrl = urlFor(image)
 		.width(1200)
 		.height(630)

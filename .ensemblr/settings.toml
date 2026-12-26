@@ -29,3 +29,11 @@ icon = "hammer"
 [scripts.run.start]
 command = "PORT=$ENSEMBLR_PORT bun run start"
 icon = "server"
+
+# The starter's own secrets. In a project created from the starter, delete this
+# block and link that project's own: see .agents/rules/infisical.md
+[infisical]
+project_id = "641dff8e-b5b9-4a89-bafb-3e8979b6deb5"
+project_name = "sanity-starter"
+environment = "dev"
+site_url = "https://infisical.theswisscheese.com"

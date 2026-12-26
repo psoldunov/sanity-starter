@@ -15,6 +15,7 @@ import { getSiteUrl, toAbsoluteUrl } from '@/lib/url';
 import {
 	getIndexablePages,
 	getIndexablePosts,
+	getPublishedBlogPage,
 	getPublishedPage,
 	getPublishedPost,
 	getPublishedRedirects,
@@ -144,8 +145,12 @@ export async function GET(
 	if (!htmlPath) return notFound();
 
 	if (htmlPath === documentPath('post')) {
+		const [blog, posts] = await Promise.all([
+			getPublishedBlogPage(),
+			getIndexablePosts(),
+		]);
 		return documentResponse(
-			blogIndexMarkdown(await getIndexablePosts(), getSiteUrl()),
+			blogIndexMarkdown(blog, posts, getSiteUrl()),
 			htmlPath,
 		);
 	}

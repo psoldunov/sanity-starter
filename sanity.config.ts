@@ -1,5 +1,11 @@
 import { orderableDocumentListDeskItem } from '@sanity/orderable-document-list';
-import { FilesIcon, NewspaperIcon, Settings, ShuffleIcon } from 'lucide-react';
+import {
+	FilesIcon,
+	NewspaperIcon,
+	RssIcon,
+	Settings,
+	ShuffleIcon,
+} from 'lucide-react';
 import {
 	type AssetSourceResolver,
 	defineConfig,
@@ -19,7 +25,7 @@ import schemaTypes from '@/sanity/schema';
 const readOnlyTypes = new Set<string>([]);
 
 /** Types that exist exactly once and must not be created, deleted or duplicated. */
-const singletonTypes = new Set<string>(['settings']);
+const singletonTypes = new Set<string>(['settings', 'blogPage']);
 
 /** The only actions a singleton keeps. */
 const singletonActions = new Set<string>([
@@ -97,14 +103,35 @@ export default defineConfig({
 							context,
 						}),
 						S.divider(),
-						S.documentTypeListItem('post')
-							.title('Posts')
-							.icon(NewspaperIcon)
+						S.listItem()
+							.title('Blog')
+							.id('blog')
+							.icon(RssIcon)
 							.child(
-								S.documentTypeList('post')
-									.title('Posts')
-									.defaultOrdering([
-										{ field: 'publishedAt', direction: 'desc' },
+								S.list()
+									.title('Blog')
+									.items([
+										S.listItem()
+											.title('Settings')
+											.id('blogPage')
+											.icon(Settings)
+											.child(
+												S.document()
+													.title('Blog Settings')
+													.schemaType('blogPage')
+													.id('blogPage'),
+											),
+										S.divider(),
+										S.documentTypeListItem('post')
+											.title('Posts')
+											.icon(NewspaperIcon)
+											.child(
+												S.documentTypeList('post')
+													.title('Posts')
+													.defaultOrdering([
+														{ field: 'publishedAt', direction: 'desc' },
+													]),
+											),
 									]),
 							),
 					]);

@@ -1,10 +1,10 @@
 # Content model
 
-Four document types: `settings`, `page`, `post` and `redirect`. Each section
-below gives the editor's view first, then what the developer needs to know.
+Five document types: `settings`, `page`, `blogPage`, `post` and `redirect`. Each
+section below gives the editor's view first, then what the developer needs to know.
 
 Schema source lives in `src/sanity/schema/documents/`. The Studio structure —
-Settings, then Pages and Redirects, then Posts — is defined in
+Settings, then Pages and Redirects, then Blog (its own Settings, and Posts) — is defined in
 [`sanity.config.ts`](../sanity.config.ts).
 
 ## Settings (singleton)
@@ -16,24 +16,27 @@ deleted, only edited and published.
 
 | Field | Group | Type | Required | Purpose |
 | --- | --- | --- | --- | --- |
-| `siteName` | General | string | Yes | Used in `<title>` templates, the Open Graph site name, and as the header fallback when no logo is set. |
+| `siteName` | General | string | Yes | Used in `<title>` templates, as the Open Graph site name, and as the brand text in the header. |
 | `siteDescription` | General | text | Yes | Default meta description, inherited by any page that does not set its own. |
-| `logo` | General | image | No | Shown in the header. Falls back to the site name. Also the organization's logo in the JSON-LD. |
 | `socialLinks` | General | array of URLs | No | The organization's profiles on other sites. Not shown on the page; the JSON-LD lists them as `sameAs`. |
 | `headerMenu` | Navigation | array of `linkWithLabel` | Yes | Main navigation. |
 | `footerNav` | Navigation | array of columns | No | Each column has a `heading` and at least one `linkWithLabel`. |
 | `siteOgImage` | SEO | image | Yes | Default social sharing image for every page and post that does not override it. |
 
-**Developer notes.** Read through `getSettings()` /
+**Developer notes.** Settings have no logo field. A site's logo is part of its design, so it
+goes in [`src/components/layout/Header.tsx`](../src/components/layout/Header.tsx), in place of
+the site name.
+
+Read through `getSettings()` /
 `getSettingsForMetadata()` ([`src/sanity/lib/fetchers.ts`](../src/sanity/lib/fetchers.ts)),
 both `React.cache()`-wrapped because the site layout and `generateMetadata` both
 need them. `SITE_SETTINGS_QUERY` projects link destinations with
-`INTERNAL_DESTINATION_PROJECTION`; the resulting types are exported as
-`SiteSettings`, `NavLinkItem` and `FooterNavColumn` from
+`INTERNAL_DESTINATION_PROJECTION`; the menu types are exported as `NavLinkItem`
+and `FooterNavColumn` from
 [`src/types/index.ts`](../src/types/index.ts).
 
-Being a singleton is enforced in `sanity.config.ts`: `settings` is in
-`singletonTypes`, its create template is filtered out, and only `publish`,
+Being a singleton is enforced in `sanity.config.ts`: `settings` and `blogPage` are in
+`singletonTypes`, their create templates are filtered out, and only `publish`,
 `discardChanges` and `restore` survive as document actions.
 
 ## Page
@@ -78,6 +81,25 @@ markdown and no `/llms.txt` entry.
 `PAGE_ROUTES_QUERY` feeds `generateStaticParams`; `LLM_PAGES_QUERY` feeds the
 sitemap, the markdown routes and `/llms.txt`. Sections are rendered
 by `SectionRenderer` — see [sections](./sections.md).
+
+## Blog page (singleton)
+
+[`src/sanity/schema/documents/blogPage.ts`](../src/sanity/schema/documents/blogPage.ts)
+
+The copy around the post list at `/posts`. In the Studio it is **Blog → Settings**.
+
+| Field | Group | Type | Required | Purpose |
+| --- | --- | --- | --- | --- |
+| `title` | General | string | Yes | Heading of the blog page, and its name in breadcrumbs and `/llms.txt`. |
+| `description` | General | text | No | Line under the heading, and the meta description fallback. |
+| `metaTitle` | SEO | string | No | Overrides `title` in search results and `/llms.txt`. |
+| `metaDescription` | SEO | text | No | Overrides `description` in search results and `/llms.txt`. |
+| `ogImage` | SEO | image | No | Overrides `settings.siteOgImage`. |
+
+**Developer notes.** Read through `getBlogPage()`, `getBlogPageForMetadata()` or
+`getPublishedBlogPage()`. Until the document is published, all three return the title and
+description in `BLOG_INDEX` ([`src/config/index.ts`](../src/config/index.ts)), so a new project
+has a working blog page before anyone opens the Studio.
 
 ## Post
 
