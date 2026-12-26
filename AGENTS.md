@@ -145,7 +145,8 @@ Schema rules:
   serializers already render
 - Icons: blocks offered in the rich-text editor use `@sanity/icons`; other schema types use
   `lucide-react`, sized by the `LucideProvider` in `src/sanity/components/StudioLayout.tsx`
-- Concise, informative `preview` configs (`select` + `prepare`)
+- Concise, informative `preview` configs (`select` + `prepare`); word item counts with `countLabel`
+  (`src/sanity/schema/constructors/listHelpers.ts`)
 - Conditional visibility via `hidden: ({ parent }) => !!parent?.otherField`
 - Orderable lists via `@sanity/orderable-document-list`
 

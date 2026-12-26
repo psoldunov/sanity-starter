@@ -1,5 +1,6 @@
 import { SettingsIcon } from 'lucide-react';
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { countLabel } from '@/sanity/schema/constructors/listHelpers';
 import defineLink from '../../constructors/defineLink';
 
 /**
@@ -97,10 +98,9 @@ const settings = defineType({
 					preview: {
 						select: { title: 'heading', links: 'links' },
 						prepare({ title, links }) {
-							const count = Array.isArray(links) ? links.length : 0;
 							return {
 								title: title || 'Column',
-								subtitle: `${count} link${count === 1 ? '' : 's'}`,
+								subtitle: countLabel(links, 'link'),
 							};
 						},
 					},
