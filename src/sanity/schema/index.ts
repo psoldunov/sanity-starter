@@ -7,6 +7,7 @@ import post from './documents/post';
 import { geo } from './objects/geo';
 import { internalDestination } from './objects/internalDestination';
 import { link, linkWithLabel } from './objects/link';
+import { table, tableCell, tableRow } from './objects/table';
 
 const baseSchema = [settings, page, redirect];
 
@@ -19,6 +20,9 @@ const schemaTypes = [
 	geo,
 	blogPage,
 	post,
+	table,
+	tableRow,
+	tableCell,
 ];
 
 export default schemaTypes;

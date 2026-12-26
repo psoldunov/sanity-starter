@@ -116,7 +116,7 @@ builder — the deliberate counterpart to `page`. See
 | `publishedAt` | General | datetime | No | Orders the index and supplies the displayed date. Defaults to now. Falls back to `_createdAt` when unset. |
 | `excerpt` | General | text (max 300) | No | Listing summary and meta-description fallback. |
 | `coverImage` | General | image (hotspot) | No | Article header and listing card. |
-| `content` | Content | Portable Text | Yes | The body. Accepts rich-text blocks (with superscript and subscript) and `contentImage` images. |
+| `content` | Content | Portable Text | Yes | The body. Accepts rich-text blocks (with superscript and subscript), `contentImage` images and `table`s. |
 | `metaTitle` | SEO | string | No | Overrides `title` in search results. |
 | `metaDescription` | SEO | text | No | Overrides `excerpt`. |
 | `ogImage` | SEO | image | No | Overrides `coverImage` for social previews. |
@@ -137,6 +137,14 @@ Ordering everywhere is `coalesce(publishedAt, _createdAt) desc`, so a post with
 no date still lands sensibly. Body rendering happens in
 [`src/components/utility/RichText.tsx`](../src/components/utility/RichText.tsx) via
 `@portabletext/react`.
+
+Editors add a table from the editor's insert menu and type into its cells in
+place. A `table` stores `headerRows` and `rows`, each `tableRow` stores `cells`,
+and each `tableCell` stores Portable Text in `content`. The names are bound to
+Sanity's table editor in
+[`tablePlugins.ts`](../src/sanity/schema/constructors/tablePlugins.ts), so rename
+them in both places. The page renders an HTML table that scrolls sideways, and
+the markdown copy is a GFM table.
 
 `post` is registered in
 [`src/config/linkables.ts`](../src/config/linkables.ts), which is what makes

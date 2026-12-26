@@ -29,6 +29,7 @@
 		"analyze": "bunx react-doctor@0.9.23 . && bunx fallow@3.59.1 audit"
 	},
 	"dependencies": {
+		"@portabletext/editor": "^8.3.0",
 		"@portabletext/markdown": "^2.10.2",
 		"@portabletext/react": "^8.0.3",
 		"@sanity/asset-utils": "^2.3.0",

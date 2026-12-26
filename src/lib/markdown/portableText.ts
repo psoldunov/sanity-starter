@@ -1,11 +1,11 @@
 import { portableTextToMarkdown } from '@portabletext/markdown';
 import { isDereferencedAsset } from '@/lib/image';
-import { blocks, linkTarget } from '@/lib/markdown/format';
+import { blocks, inline, linkTarget } from '@/lib/markdown/format';
 import { sectionImage } from '@/lib/markdown/image';
 import { absoluteUrl } from '@/lib/markdown/links';
 import type { PublishedPost } from '@/types';
 
-/** A post body: text blocks and `contentImage`s. */
+/** A post body: text blocks, `contentImage`s and `table`s. */
 type PostContent = PublishedPost['content'];
 
 /** A `contentImage` as `POST_QUERY` projects it: `asset->` dereferenced. */
@@ -63,12 +63,44 @@ export function richTextToMarkdown(
 	);
 }
 
+/** A `table` as `POST_QUERY` projects it. */
+type Table = Extract<PostContent[number], { _type: 'table' }>;
+
+/**
+ * A table as GFM. A table without header rows gets an empty header, which the
+ * format requires. A cell's paragraphs are joined into one line.
+ *
+ * @param value - The queried table block.
+ * @param baseUrl - What relative links resolve against, as in `absoluteUrl`.
+ * @returns The table, or an empty string without rows.
+ */
+function tableToMarkdown(value: Table, baseUrl: string): string {
+	const rows = (value.rows ?? []).map((row) =>
+		(row.cells ?? []).map((cell) =>
+			inline(richTextToMarkdown(cell.content, baseUrl)).replace(/\|/g, '\\|'),
+		),
+	);
+	if (rows.length === 0) return '';
+
+	const width = Math.max(...rows.map((cells) => cells.length));
+	const line = (cells: string[]) =>
+		`| ${Array.from({ length: width }, (_, index) => cells[index] ?? '').join(' | ')} |`;
+	const [first = [], ...rest] =
+		(value.headerRows ?? 1) > 0 ? rows : [[], ...rows];
+
+	return [
+		line(first),
+		line(Array.from({ length: width }, () => '---')),
+		...rest.map(line),
+	].join('\n');
+}
+
 /**
  * Portable Text as Markdown, through `@portabletext/markdown`.
  *
- * Two renderers are overridden: a `contentImage` is written with the alt text
- * `RichText` would render, then its caption in italics, and a link gets an
- * absolute URL, since the markdown is read away from the page it came from.
+ * A `contentImage` is written with the alt text `RichText` would render, then
+ * its caption in italics, a `table` as GFM, and a link gets an absolute URL,
+ * since the markdown is read away from the page it came from.
  * Any other custom type is dropped rather than dumped as the package's JSON
  * fallback — add a renderer for each block type you add to the post schema.
  *
@@ -84,6 +116,8 @@ export function postBodyToMarkdown(
 
 	return portableTextToMarkdown(value, {
 		types: {
+			table: ({ value: block }: { value: Table }) =>
+				tableToMarkdown(block, baseUrl),
 			contentImage: ({ value: field }: { value: ContentImage }) => {
 				if (!isDereferencedAsset(field.asset)) return '';
 
