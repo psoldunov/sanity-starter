@@ -113,6 +113,9 @@ protocol-relative URLs to another origin; since `resolveDestinationUrl` feeds
 Next's `redirect()` for CMS-managed redirects, a bare `startsWith('/')` check
 would turn an editable field into an open redirect.
 
+A redirect can also take a typed address. `resolveTypedAddress()` in the same
+file reads it: a same-site path, query included, or a full `https` URL.
+
 ## Querying links
 
 Always project the destination with `INTERNAL_DESTINATION_PROJECTION` from

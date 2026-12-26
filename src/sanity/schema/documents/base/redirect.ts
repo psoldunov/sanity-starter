@@ -1,7 +1,7 @@
 import { orderRankField } from '@sanity/orderable-document-list';
 import { ShuffleIcon } from 'lucide-react';
 import { defineField, defineType } from 'sanity';
-import { hasDestination } from '@/lib/links';
+import { hasDestination, resolveTypedAddress } from '@/lib/links';
 import { validateRedirectRoute } from '@/sanity/lib/validations';
 import type { InternalDestinationValue } from '@/types';
 
@@ -13,9 +13,9 @@ const redirect = defineType({
 	fields: [
 		defineField({
 			name: 'route',
-			title: 'Route',
+			title: 'Old address',
 			description:
-				'The source route to redirect from. Write it bare, without a trailing /* — Match below decides whether it covers this route alone or everything beneath it, and the list shows it as /route/* once it does.',
+				'The address that should stop working, e.g. /old-page. Do not add /*.',
 			type: 'slug',
 			options: {
 				/**
@@ -25,19 +25,19 @@ const redirect = defineType({
 				 */
 				isUnique: () => true,
 			},
-			validation: (rule) => rule.custom(validateRedirectRoute),
+			validation: (rule) => rule.required().custom(validateRedirectRoute),
 		}),
 		defineField({
 			name: 'matchType',
-			title: 'Match',
+			title: 'Which addresses',
 			description:
-				'Exact matches this route and nothing else. Prefix matches every route beneath it — "/work" catches /work/kast, but not /work itself, which needs its own redirect.',
+				'“Only this one” matches the address and nothing else. “Everything beneath” matches /work/kast for /work, but not /work itself, which needs its own redirect.',
 			type: 'string',
 			initialValue: 'exact',
 			options: {
 				list: [
-					{ title: 'Exact route', value: 'exact' },
-					{ title: 'Prefix — everything beneath the route', value: 'prefix' },
+					{ title: 'Only this one', value: 'exact' },
+					{ title: 'Everything beneath it', value: 'prefix' },
 				],
 				layout: 'dropdown',
 			},
@@ -45,36 +45,57 @@ const redirect = defineType({
 		}),
 		defineField({
 			name: 'preserveSlug',
-			title: 'Keep the rest of the path',
+			title: 'Keep the rest of the address',
 			description:
-				'Appends whatever follows the prefix to the destination, so /work/kast lands on /projects/kast. Leave off to send everything beneath the prefix to one page.',
+				'Adds what follows the old address to the new one, so /work/kast lands on /projects/kast. Leave off to send them all to one page.',
 			type: 'boolean',
 			initialValue: false,
 			hidden: ({ parent }) => parent?.matchType !== 'prefix',
 		}),
 		defineField({
 			name: 'destination',
-			title: 'Destination',
-			description: 'The page, post or static route to redirect to',
+			title: 'Send visitors to',
 			type: 'internalDestination',
+			hidden: ({ parent, value }) =>
+				Boolean(parent?.destinationUrl) && !hasDestination(value),
 			validation: (rule) =>
-				rule.custom((value: InternalDestinationValue | undefined) =>
-					hasDestination(value) ? true : 'Destination is required',
+				rule.custom(
+					(value: InternalDestinationValue | undefined, { document }) => {
+						if (hasDestination(value) === Boolean(document?.destinationUrl)) {
+							return 'Choose a destination or type an address, one of the two';
+						}
+						return true;
+					},
+				),
+		}),
+		defineField({
+			name: 'destinationUrl',
+			title: 'Or type the address',
+			description:
+				'For what the picker cannot say: a page with a filter, such as /contact?topic=support, or another website, such as https://example.com/terms/.',
+			type: 'string',
+			hidden: ({ parent, value }) =>
+				!value && hasDestination(parent?.destination),
+			validation: (rule) =>
+				rule.custom((value: string | undefined) =>
+					!value || resolveTypedAddress(value)
+						? true
+						: 'Type a path starting with a single /, or a full https:// address, without spaces',
 				),
 		}),
 		defineField({
 			name: 'statusCode',
-			title: 'Status code',
+			title: 'Type',
 			description:
-				'308 tells search engines the move is permanent and passes the old route’s ranking to the destination — the right answer for a retired URL. Use 307 only while a move is genuinely temporary and the old route is coming back.',
+				'Permanent passes the old address’s search ranking on. Use temporary only while the old address is coming back.',
 			type: 'number',
 			initialValue: 308,
 			options: {
 				list: [
-					{ title: '308 — Permanent', value: 308 },
-					{ title: '307 — Temporary', value: 307 },
+					{ title: 'Permanent (usual)', value: 308 },
+					{ title: 'Temporary', value: 307 },
 				],
-				layout: 'dropdown',
+				layout: 'radio',
 			},
 			validation: (rule) => rule.required(),
 		}),
@@ -89,6 +110,7 @@ const redirect = defineType({
 			destinationRoute: 'destination.reference.route.current',
 			destinationSlug: 'destination.reference.slug.current',
 			staticPath: 'destination.staticPath',
+			destinationUrl: 'destinationUrl',
 		},
 		prepare({
 			route,
@@ -98,9 +120,14 @@ const redirect = defineType({
 			destinationRoute,
 			destinationSlug,
 			staticPath,
+			destinationUrl,
 		}) {
 			const destination =
-				staticPath || destinationRoute || destinationSlug || 'No destination';
+				destinationUrl ||
+				staticPath ||
+				destinationRoute ||
+				destinationSlug ||
+				'No destination';
 			const isPrefix = matchType === 'prefix';
 			const source = isPrefix ? `${route?.current ?? ''}/*` : route?.current;
 			const target =
@@ -108,7 +135,7 @@ const redirect = defineType({
 
 			return {
 				title: source || 'No route',
-				subtitle: `${statusCode ?? 308} -> ${target}`,
+				subtitle: `→ ${target} · ${statusCode === 307 ? 'Temporary' : 'Permanent'}`,
 			};
 		},
 	},

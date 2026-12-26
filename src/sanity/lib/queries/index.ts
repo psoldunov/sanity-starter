@@ -79,6 +79,7 @@ export const REDIRECT_QUERY = defineQuery(`*[_type == "redirect" && (
   matchType,
   preserveSlug,
   statusCode,
+  destinationUrl,
   destination ${INTERNAL_DESTINATION_PROJECTION}
 }`);
 
