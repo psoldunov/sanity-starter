@@ -14,6 +14,7 @@ import {
 import { presentationTool } from 'sanity/presentation';
 import { structureTool } from 'sanity/structure';
 import { media, mediaAssetSource } from 'sanity-plugin-media';
+import StudioLayout from '@/sanity/components/StudioLayout';
 import { apiVersion, dataset, projectId } from '@/sanity/env';
 import { locations, mainDocuments } from '@/sanity/lib/resolve';
 import schemaTypes from '@/sanity/schema';
@@ -151,6 +152,8 @@ export default defineConfig({
 			},
 		}),
 	],
+
+	studio: { components: { layout: StudioLayout } },
 
 	form: {
 		image: mediaOnlyPicker,

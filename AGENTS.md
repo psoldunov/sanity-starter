@@ -143,7 +143,8 @@ Schema rules:
 - A rich text block takes `marks: { decorators: DECORATORS }` (`src/sanity/schema/constructors/decorators.tsx`):
   Sanity's default styles plus superscript and subscript, which `RichText` and the markdown
   serializers already render
-- Add `lucide-react` icons to schema types
+- Icons: blocks offered in the rich-text editor use `@sanity/icons`; other schema types use
+  `lucide-react`, sized by the `LucideProvider` in `src/sanity/components/StudioLayout.tsx`
 - Concise, informative `preview` configs (`select` + `prepare`)
 - Conditional visibility via `hidden: ({ parent }) => !!parent?.otherField`
 - Orderable lists via `@sanity/orderable-document-list`

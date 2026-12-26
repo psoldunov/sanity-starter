@@ -1,3 +1,4 @@
+import { ImageIcon } from '@sanity/icons/Image';
 import { NewspaperIcon } from 'lucide-react';
 import { defineField, defineType } from 'sanity';
 import PostSlugInput from '@/sanity/components/PostSlugInput';
@@ -80,6 +81,7 @@ const post = defineType({
 					name: 'contentImage',
 					title: 'Image',
 					hotspot: true,
+					icon: ImageIcon,
 					/**
 					 * `RichText` renders the caption as a `<figcaption>`, and
 					 * `SmartImage` falls back to it for alt text. Without the field both
