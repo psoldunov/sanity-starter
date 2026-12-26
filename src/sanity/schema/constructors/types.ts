@@ -9,6 +9,8 @@ export type DefineImageOptions = {
 	validation?: (rule: ImageRule) => ImageRule;
 	fields?: FieldDefinition[];
 	hotspot?: boolean;
+	/** Shown where the image is offered as a block in the rich text editor. */
+	icon?: ComponentType;
 };
 
 /**

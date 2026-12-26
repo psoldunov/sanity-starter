@@ -24,6 +24,7 @@ const ALT_FIELD_NAME = /^(alt|altText|alternativeText)$/i;
  * @param options.validation - Optional validation rule function for the image field
  * @param options.fields - Optional additional fields to include with the image
  * @param options.hotspot - Whether to include the hotspot field (default: false)
+ * @param options.icon - Icon shown where the image is a rich-text block
  * @returns A Sanity field definition for an image type
  * @throws When `fields` holds an alt-text field (`alt`, `altText`,
  * `alternativeText`): alt text belongs to the asset in the media library.
@@ -37,6 +38,7 @@ export default function defineImage(options: DefineImageOptions = {}) {
 		fields,
 		group,
 		hotspot = false,
+		icon,
 	} = options;
 
 	const altField = fields?.find((field) => ALT_FIELD_NAME.test(field.name));
@@ -50,6 +52,7 @@ export default function defineImage(options: DefineImageOptions = {}) {
 		name,
 		type: 'image',
 		title,
+		icon,
 		group,
 		description,
 		validation,
