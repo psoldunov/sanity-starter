@@ -18,7 +18,7 @@ import {
 } from '@/sanity/lib/fetchers';
 import { sanityFetch } from '@/sanity/lib/live';
 import { PAGE_ROUTES_QUERY, REDIRECT_QUERY } from '@/sanity/lib/queries';
-import { getCachedOGImageUrl } from '@/sanity/lib/utils';
+import { getCachedOGImageUrl, getOGImageAlt } from '@/sanity/lib/utils';
 
 export async function generateStaticParams() {
 	const { data } = await sanityFetch({
@@ -78,7 +78,14 @@ export async function generateMetadata({
 					},
 		},
 		openGraph: {
-			images: ogImage ? [ogImage] : [],
+			images: ogImage
+				? [
+						{
+							url: ogImage,
+							alt: getOGImageAlt(page.ogImage, settings?.siteOgImage),
+						},
+					]
+				: [],
 			siteName: settings?.siteName || undefined,
 			type: 'website',
 			url: canonicalUrl,

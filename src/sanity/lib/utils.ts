@@ -92,3 +92,17 @@ export function getCachedOGImageUrl(
 	const encodedImageUrl = encodeURIComponent(sanityImageUrl);
 	return `/_next/image?url=${encodedImageUrl}&w=1200&q=85`;
 }
+
+/**
+ * Reads the media-library alt text of the image a share card shows.
+ *
+ * @param images - Queried images, in the same preference order as their URLs.
+ * @returns The selected image's description, or an empty string.
+ */
+export function getOGImageAlt(
+	...images: Array<
+		{ asset?: { altText?: string | null } | null } | null | undefined
+	>
+): string {
+	return images.find((image) => image?.asset)?.asset?.altText ?? '';
+}

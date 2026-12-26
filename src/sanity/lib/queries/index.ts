@@ -15,7 +15,7 @@ import { SECTION_FRAGMENTS } from '@/sections/fragments.generated';
 export const SITE_SETTINGS_QUERY = defineQuery(`*[_type == "settings"][0]{
   siteName,
   siteDescription,
-  siteOgImage,
+  siteOgImage { ..., asset-> },
   socialLinks,
   headerMenu[] {
     ...,
@@ -55,7 +55,7 @@ export const PAGE_QUERY =
   metaTitle,
   metaDescription,
   noIndex,
-  ogImage,
+  ogImage { ..., asset-> },
   geo,
   sections[] {
     ...,
@@ -144,7 +144,7 @@ export const BLOG_PAGE_QUERY = defineQuery(`*[_type == "blogPage"][0]{
   description,
   metaTitle,
   metaDescription,
-  ogImage
+  ogImage { ..., asset-> }
 }`);
 
 /** Total post count, for pagination controls. */
@@ -163,7 +163,7 @@ export const POST_QUERY =
   metaTitle,
   metaDescription,
   noIndex,
-  ogImage,
+  ogImage { ..., asset-> },
   geo,
   coverImage {
     ...,
