@@ -1,6 +1,6 @@
 import { portableTextToMarkdown } from '@portabletext/markdown';
 import { isDereferencedAsset } from '@/lib/image';
-import { blocks, inline, linkTarget } from '@/lib/markdown/format';
+import { blocks, heading, inline, linkTarget } from '@/lib/markdown/format';
 import { sectionImage } from '@/lib/markdown/image';
 import { absoluteUrl } from '@/lib/markdown/links';
 import type { PublishedPost } from '@/types';
@@ -41,6 +41,26 @@ function markRenderers(baseUrl: string) {
 }
 
 /**
+ * A body heading on one line. A line break typed into it becomes a space;
+ * left in, it splits the heading in two.
+ *
+ * @param level - Heading level.
+ * @param text - Rendered Portable Text children.
+ * @returns One Markdown heading line.
+ */
+function bodyHeading(level: number, text: string | undefined): string {
+	return heading(level, text?.replace(/<br\s*\/?>/g, ' '));
+}
+
+/** Heading renderers shared by both rich-text serializers. */
+const headingBlocks = Object.fromEntries(
+	[1, 2, 3, 4, 5, 6].map((level) => [
+		`h${level}`,
+		({ children }: { children?: string }) => bodyHeading(level, children),
+	]),
+);
+
+/**
  * Rich text with only text blocks (lists, decorators, links) as Markdown, for
  * fields such as an FAQ answer. Unknown block types are dropped.
  *
@@ -57,6 +77,7 @@ export function richTextToMarkdown(
 	return portableTextToMarkdown(
 		value as Parameters<typeof portableTextToMarkdown>[0],
 		{
+			block: headingBlocks,
 			marks: markRenderers(siteUrl),
 			unknownType: () => '',
 		},
@@ -125,6 +146,7 @@ export function postBodyToMarkdown(
 				return blocks(sectionImage(field), caption ? `*${caption}*` : '');
 			},
 		},
+		block: headingBlocks,
 		marks: markRenderers(baseUrl),
 		unknownType: () => '',
 	});
