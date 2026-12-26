@@ -236,8 +236,8 @@ the JSON-LD's breadcrumb and FAQ rules; the serializer output is checked by read
 - A page with no sections returns 404 as HTML and as markdown, so `sitemap.xml`, `/llms.txt`,
   `/llms-full.txt` and `/sitemap.md` leave it out. `sitemap.xml` reads the same
   `getIndexablePages` and `getIndexablePosts` as the LLM files.
-- A CMS redirect to a static route without markdown answers with the HTML
-  path. A redirect to the blog index resolves to `/posts.md`.
+- A CMS redirect to a static route without markdown, or to another website, answers with the
+  address as the rule has it. A redirect to the blog index resolves to `/posts.md`.
 - `/posts.md` is the markdown counterpart of the unpaginated blog index. It
   lists every published, indexable post with its excerpt, whatever its
   listing setting. Its copy in `/llms-full.txt` leaves out unlisted posts.

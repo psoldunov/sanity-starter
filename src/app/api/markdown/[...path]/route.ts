@@ -75,7 +75,9 @@ export async function generateStaticParams() {
  * agent holding the old URL would get a 404 where a browser gets the page.
  *
  * A section anchor or query string has no meaning in the markdown, so both are
- * dropped. The blog index supports markdown. Other static routes use the HTML path.
+ * dropped on the way to a `.md` URL. The blog index supports markdown. A redirect
+ * to another static route or another website is named exactly as the rule has
+ * it, query included.
  *
  * @param htmlPath - The requested page path.
  * @returns The redirect response, or `undefined` when no rule applies.
@@ -91,14 +93,15 @@ async function markdownRedirect(
 
 	const [target = ''] = match.url.split(/[?#]/);
 
-	const isStaticRoute =
-		target !== documentPath('post') &&
-		STATIC_ROUTES.some(({ path }) => path === target);
+	const keepsUrl =
+		!match.url.startsWith('/') ||
+		(target !== documentPath('post') &&
+			STATIC_ROUTES.some(({ path }) => path === target));
 
 	return new Response(null, {
 		status: match.statusCode,
 		headers: {
-			Location: isStaticRoute ? target : htmlPathToMarkdownPath(target || '/'),
+			Location: keepsUrl ? match.url : htmlPathToMarkdownPath(target || '/'),
 			Link: API_CATALOG_LINK,
 		},
 	});

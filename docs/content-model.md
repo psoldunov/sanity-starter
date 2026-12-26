@@ -153,7 +153,8 @@ An editor-managed redirect, evaluated when no page owns a requested route.
 | `route` | slug | Validated | The source path to redirect from. |
 | `matchType` | string (`exact` / `prefix`) | Yes | `exact` matches the route alone. `prefix` matches every route *beneath* it. |
 | `preserveSlug` | boolean | — | Prefix only: carries the part of the path below the prefix onto the destination. |
-| `destination` | `internalDestination` | Yes | Where it goes: a page, a post, any linkable document, or a static Next route. |
+| `destination` | `internalDestination` | One of the two | Where it goes: a page, a post, any linkable document, or a static Next route. |
+| `destinationUrl` | string | One of the two | A typed address, for what the picker cannot say: a path with a query, or an `https` URL. |
 | `statusCode` | number (`308` / `307`) | Yes | 308 permanent (the default), 307 temporary. |
 | `orderRank` | hidden | — | Studio ordering. |
 
@@ -218,6 +219,13 @@ redirect. `appendPreservedSlug` re-runs the same check on the concatenated
 result, because `/` plus `/evil.com` spells `//evil.com` even when neither half
 was unsafe. These are runtime redirects, not `next.config.ts` ones: they cost a
 render pass but do not need a deploy.
+
+A typed `destinationUrl` goes through `resolveTypedAddress` instead, at request
+time as well as in the Studio, because a write through the API skips Studio
+validation. It accepts a path on this site or a full `https` URL, and refuses
+`//host`, `/\host`, other schemes, credentials in the URL, and whitespace or
+control characters. An `https` URL can point at any website, so anyone who can
+publish a redirect can send visitors off the site.
 
 ## Shared objects
 

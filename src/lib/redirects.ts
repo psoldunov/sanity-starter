@@ -1,4 +1,8 @@
-import { isSafeInternalPath, resolveDestinationUrl } from '@/lib/links';
+import {
+	isSafeInternalPath,
+	resolveDestinationUrl,
+	resolveTypedAddress,
+} from '@/lib/links';
 import type {
 	RedirectCandidate,
 	RedirectStatusCode,
@@ -119,17 +123,18 @@ export function pickRedirect<
  * `/work` → `/projects` prefix rule sends `/work/kast` to `/projects/kast`.
  * The remainder goes before the destination's query or hash, if it has one.
  *
- * SECURITY: the result is re-checked with `isSafeInternalPath` because
+ * SECURITY: the result is re-checked (`isSafeInternalPath` for a path,
+ * `resolveTypedAddress` for an `https` URL) because
  * concatenation can reintroduce a protocol-relative URL that neither input had
  * — a destination of `/` plus a remainder of `/evil.com` spells `//evil.com`,
  * which browsers resolve against another origin. The call site feeds this
  * straight to Next's `redirect()`, so a slip here is an open redirect.
  * Guarded by `tests/routing/redirects.test.ts`.
  *
- * @param destinationUrl - The resolved destination, e.g. `/projects`.
+ * @param destinationUrl - The resolved destination, a path or an `https` URL.
  * @param route - The prefix rule's own route, e.g. `/work`.
  * @param path - The normalized request path, e.g. `/work/kast`.
- * @returns The combined path, or `undefined` when it is not a safe app path.
+ * @returns The combined address, or `undefined` when it is not safe.
  */
 export function appendPreservedSlug(
 	destinationUrl: string,
@@ -143,6 +148,8 @@ export function appendPreservedSlug(
 	const suffixStart = destinationUrl.search(/[?#]|$/);
 	const base = destinationUrl.slice(0, suffixStart).replace(/\/$/, '');
 	const url = `${base}${remainder}${destinationUrl.slice(suffixStart)}`;
+
+	if (!destinationUrl.startsWith('/')) return resolveTypedAddress(url);
 
 	return isSafeInternalPath(url) ? url : undefined;
 }
@@ -182,7 +189,9 @@ export function resolveRedirect(
 
 	if (!rule) return undefined;
 
-	const destinationUrl = resolveDestinationUrl(rule.destination);
+	const destinationUrl = rule.destinationUrl
+		? resolveTypedAddress(rule.destinationUrl)
+		: resolveDestinationUrl(rule.destination);
 
 	if (!destinationUrl) return undefined;
 

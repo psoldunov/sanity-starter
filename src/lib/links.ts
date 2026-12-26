@@ -199,3 +199,51 @@ export function resolveLinkRel({
 	if (target === '_blank') return linkRel ?? 'noopener noreferrer';
 	return linkRel ?? undefined;
 }
+
+/** Whitespace, backslashes and control or invisible characters. */
+const UNSAFE_ADDRESS_CHARS = /[\s\\\p{C}]/u;
+
+/** An `https` URL that spells out its host right after the two slashes. */
+const HTTPS_ADDRESS = /^https:\/\/[^/?#]/i;
+
+/** Stands in for this site's origin while a path is parsed. Never output. */
+const PLACEHOLDER_ORIGIN = 'https://placeholder.invalid';
+
+/**
+ * Reads an address typed by hand, which a redirect can send visitors to: a path
+ * on this site, with or without a query, or a full `https` URL.
+ *
+ * SECURITY: the result feeds `redirect()` and a `Location` header, so this is
+ * the open-redirect guard, at request time as well as in the Studio (whose
+ * validation an API write skips). Refused: `//host`, `/\host`, any scheme but
+ * `https`, credentials in the URL, and whitespace or control characters. The
+ * result is re-serialised by `URL`, which percent-encodes what a header cannot
+ * carry and collapses dot segments, so a path is checked again afterwards:
+ * `/a/..//host` collapses to `//host`.
+ *
+ * @param value - The stored address.
+ * @returns The address to redirect to, or `undefined` when it is not safe.
+ */
+export function resolveTypedAddress(
+	value: string | null | undefined,
+): string | undefined {
+	if (!value || UNSAFE_ADDRESS_CHARS.test(value)) return undefined;
+
+	const isPath = isSafeInternalPath(value);
+	if (!isPath && !HTTPS_ADDRESS.test(value)) return undefined;
+
+	try {
+		const url = new URL(value, PLACEHOLDER_ORIGIN);
+
+		if (isPath) {
+			const path = `${url.pathname}${url.search}${url.hash}`;
+			return url.origin === PLACEHOLDER_ORIGIN && isSafeInternalPath(path)
+				? path
+				: undefined;
+		}
+
+		return url.username || url.password ? undefined : url.href;
+	} catch {
+		return undefined;
+	}
+}
