@@ -3,6 +3,7 @@ import { defineField, defineType } from 'sanity';
 import PostSlugInput from '@/sanity/components/PostSlugInput';
 import { DECORATORS } from '@/sanity/schema/constructors/decorators';
 import defineImage from '@/sanity/schema/constructors/defineImage';
+import { TABLE_COMPONENTS } from '@/sanity/schema/constructors/tablePlugins';
 
 /**
  * Blog post. Rendered by the templated `/posts` routes rather than the section
@@ -72,6 +73,7 @@ const post = defineType({
 			title: 'Content',
 			group: 'content',
 			description: 'Body of the post',
+			components: TABLE_COMPONENTS,
 			of: [
 				{ type: 'block', marks: { decorators: DECORATORS } },
 				defineImage({
@@ -93,6 +95,7 @@ const post = defineType({
 						}),
 					],
 				}),
+				{ type: 'table' },
 			],
 			validation: (rule) => rule.required(),
 		}),
