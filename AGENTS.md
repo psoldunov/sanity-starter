@@ -140,6 +140,9 @@ Schema rules:
 
 - Use `defineField` for inline fields, `defineType` for registered types
 - Include descriptions on all fields
+- A rich text block takes `marks: { decorators: DECORATORS }` (`src/sanity/schema/constructors/decorators.tsx`):
+  Sanity's default styles plus superscript and subscript, which `RichText` and the markdown
+  serializers already render
 - Add `lucide-react` icons to schema types
 - Concise, informative `preview` configs (`select` + `prepare`)
 - Conditional visibility via `hidden: ({ parent }) => !!parent?.otherField`

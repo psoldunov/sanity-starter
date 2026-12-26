@@ -12,14 +12,18 @@ type PostContent = PublishedPost['content'];
 type ContentImage = Extract<PostContent[number], { _type: 'contentImage' }>;
 
 /**
- * The `link` mark renderer: an absolute URL, since the markdown is read away
- * from the page it came from. A link with no usable `href` keeps its text.
+ * The mark renderers Markdown has no syntax or default for. `sup` and `sub`
+ * become HTML tags, which Markdown readers accept. `link` gets an absolute URL,
+ * since the markdown is read away from the page it came from. A link with no
+ * usable `href` keeps its text.
  *
  * @param baseUrl - What relative links resolve against, as in `absoluteUrl`.
  * @returns The `marks` option for `portableTextToMarkdown`.
  */
-function linkMarks(baseUrl: string) {
+function markRenderers(baseUrl: string) {
 	return {
+		sup: ({ children }: { children: string }) => `<sup>${children}</sup>`,
+		sub: ({ children }: { children: string }) => `<sub>${children}</sub>`,
 		link: ({
 			value: mark,
 			children,
@@ -37,7 +41,7 @@ function linkMarks(baseUrl: string) {
 }
 
 /**
- * Rich text with only text blocks (lists, bold, links) as Markdown, for
+ * Rich text with only text blocks (lists, decorators, links) as Markdown, for
  * fields such as an FAQ answer. Unknown block types are dropped.
  *
  * @param value - Portable Text blocks.
@@ -53,7 +57,7 @@ export function richTextToMarkdown(
 	return portableTextToMarkdown(
 		value as Parameters<typeof portableTextToMarkdown>[0],
 		{
-			marks: linkMarks(siteUrl),
+			marks: markRenderers(siteUrl),
 			unknownType: () => '',
 		},
 	);
@@ -87,7 +91,7 @@ export function postBodyToMarkdown(
 				return blocks(sectionImage(field), caption ? `*${caption}*` : '');
 			},
 		},
-		marks: linkMarks(baseUrl),
+		marks: markRenderers(baseUrl),
 		unknownType: () => '',
 	});
 }
