@@ -206,7 +206,7 @@ export type SmartLinkProps = {
 };
 
 /** Site settings as returned by SITE_SETTINGS_QUERY through `sanityFetch`. */
-export type SiteSettings = Fetched<SITE_SETTINGS_QUERY_RESULT>;
+type SiteSettings = Fetched<SITE_SETTINGS_QUERY_RESULT>;
 
 /**
  * Header menu link item as returned by SITE_SETTINGS_QUERY with the page

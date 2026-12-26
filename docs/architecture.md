@@ -112,7 +112,7 @@ schema.json                   generated, gitignored
 src/sanity/types/sanity.types.ts   generated, gitignored
         │  StegaBranded<T>  (src/types/index.ts)
         ▼
-SectionProps<'heroSection'>, SiteSettings, PostListItem, …
+SectionProps<'heroSection'>, NavLinkItem, PostListItem, …
         ▼
 components
 ```

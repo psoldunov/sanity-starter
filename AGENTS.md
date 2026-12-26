@@ -24,6 +24,9 @@ before you touch it:
 - @.agents/rules/alt-text.md — image alt text is the asset's `altText` in the media library, and
   no schema declares an alt field of its own. Read it before adding an image field or rendering an
   image.
+- @.agents/rules/infisical.md — the Infisical link: a new project created from this starter inherits
+  the starter's `[infisical]` block in `.ensemblr/settings.toml`. Delete it before running anything
+  there.
 
 Agent skills live in `.agents/skills/` (symlinked into `.claude/skills/`) and are verbatim upstream
 copies — see [`.agents/skills/README.md`](.agents/skills/README.md) before editing one.

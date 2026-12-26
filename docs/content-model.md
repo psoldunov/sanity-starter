@@ -31,8 +31,8 @@ Read through `getSettings()` /
 `getSettingsForMetadata()` ([`src/sanity/lib/fetchers.ts`](../src/sanity/lib/fetchers.ts)),
 both `React.cache()`-wrapped because the site layout and `generateMetadata` both
 need them. `SITE_SETTINGS_QUERY` projects link destinations with
-`INTERNAL_DESTINATION_PROJECTION`; the resulting types are exported as
-`SiteSettings`, `NavLinkItem` and `FooterNavColumn` from
+`INTERNAL_DESTINATION_PROJECTION`; the menu types are exported as `NavLinkItem`
+and `FooterNavColumn` from
 [`src/types/index.ts`](../src/types/index.ts).
 
 Being a singleton is enforced in `sanity.config.ts`: `settings` is in
