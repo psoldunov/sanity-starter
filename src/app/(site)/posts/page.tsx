@@ -18,7 +18,7 @@ import {
 } from '@/sanity/lib/fetchers';
 import { sanityFetch } from '@/sanity/lib/live';
 import { POSTS_COUNT_QUERY, POSTS_PAGE_QUERY } from '@/sanity/lib/queries';
-import { getCachedOGImageUrl } from '@/sanity/lib/utils';
+import { getCachedOGImageUrl, getOGImageAlt } from '@/sanity/lib/utils';
 
 /** Posts shown per page of the index. */
 const PAGE_SIZE = 9;
@@ -67,7 +67,14 @@ export async function generateMetadata({
 					: undefined,
 		},
 		openGraph: {
-			images: ogImage ? [ogImage] : [],
+			images: ogImage
+				? [
+						{
+							url: ogImage,
+							alt: getOGImageAlt(blog.ogImage, settings?.siteOgImage),
+						},
+					]
+				: [],
 			siteName: settings?.siteName || undefined,
 			type: 'website',
 			url: canonical,

@@ -22,7 +22,7 @@ import {
 } from '@/sanity/lib/fetchers';
 import { sanityFetch } from '@/sanity/lib/live';
 import { POST_SLUGS_QUERY, RELATED_POSTS_QUERY } from '@/sanity/lib/queries';
-import { getCachedOGImageUrl } from '@/sanity/lib/utils';
+import { getCachedOGImageUrl, getOGImageAlt } from '@/sanity/lib/utils';
 
 export async function generateStaticParams() {
 	const { data } = await sanityFetch({
@@ -86,7 +86,18 @@ export async function generateMetadata({
 			title,
 			description,
 			publishedTime: post.publishedAt || undefined,
-			images: ogImage ? [ogImage] : [],
+			images: ogImage
+				? [
+						{
+							url: ogImage,
+							alt: getOGImageAlt(
+								post.ogImage,
+								post.coverImage,
+								settings?.siteOgImage,
+							),
+						},
+					]
+				: [],
 			siteName: settings?.siteName || undefined,
 			locale: SITE_LOCALE.openGraph,
 		},

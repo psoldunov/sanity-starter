@@ -13,7 +13,7 @@ import { getSiteUrl } from '@/lib/url';
 import { cn } from '@/lib/utils';
 import { getSettings, getSettingsForMetadata } from '@/sanity/lib/fetchers';
 import { SanityLive } from '@/sanity/lib/live';
-import { getCachedOGImageUrl } from '@/sanity/lib/utils';
+import { getCachedOGImageUrl, getOGImageAlt } from '@/sanity/lib/utils';
 
 export const viewport: Viewport = {
 	colorScheme: 'light dark',
@@ -39,7 +39,9 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: settings?.siteDescription || '',
 		openGraph: {
 			type: 'website',
-			images: ogImage ? [ogImage] : [],
+			images: ogImage
+				? [{ url: ogImage, alt: getOGImageAlt(settings?.siteOgImage) }]
+				: [],
 			siteName: settings?.siteName || '',
 			locale: SITE_LOCALE.openGraph,
 		},
